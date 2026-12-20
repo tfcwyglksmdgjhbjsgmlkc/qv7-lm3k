@@ -1,0 +1,11 @@
+{
+  "name": "char-cards",
+  "private": true,
+  "type": "module",
+  "description": "Draws the flat 2D heads and figures as PNG cards.",
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "jsdom": "31.3.0",
+    "three": "0.187.0"
+  }
+}
