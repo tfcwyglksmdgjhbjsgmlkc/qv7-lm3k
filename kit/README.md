@@ -8,7 +8,8 @@ and render them. Nothing here belongs to one story.
 - `blend/toon3d.py`: the character. A jointed 3D body (hips, legs, arms, neck, head) in flat colours with an even ink outline.
   - `Toon(name, col)` builds it (`col` changes the outfit colours).
   - `animate(...)` walks it along a path: feet planted, heel strike and toe-off, arms swinging opposite the legs, the head leading turns.
-  - `perform(...)` acts on the spot: sits on a chair, stands up, and holds poses from `POSES` (happy, laugh, sad, angry, surprised, scared, thinking).
+  - `perform(...)` acts on the spot: sits on a chair, stands up, and plays poses from `POSES` (happy, laugh, sad, angry, surprised, scared, thinking). He never freezes. He always breathes and shifts his weight, every move winds up first and overshoots before it settles, the head and arms trail the body, and each emotion has its own action while it lasts.
+- The uniform has breast pockets with flaps, shoulder straps, a stand collar, a belt with a buckle, cuffs and wrapped lower legs. `Toon(name, col)` recolours it.
   - The coat's skirt is real cloth, pinned at the belt. `collide(extra=[...])` makes the legs and any props (a chair seat) push it, and `bake_cloth(...)` simulates it once for the shot.
   - `head_angles(...)` and `face_card(...)` put the drawn 2D head on the body. The modelled head is hidden.
 - `char/`: the 2D drawing. `rig.mjs` draws the head and face (`headOnly`, `renderBox`), `acting.mjs` holds the expression presets, `perf.mjs` adds blinks and springs, and `heads.mjs` draws one head per frame from the angles Blender wrote.
@@ -31,7 +32,8 @@ Asset builds and quick checks can run with `PLAN=1`, which skips the per-frame c
 ## Rules learned the hard way
 
 - Keep the look flat: one colour per part, no shading, an even outline.
-- Use the drawn 2D face, never a modelled one.
+- Use the drawn 2D face, never a modelled one. Give each emotion a second face key (a glance, a shout) so the face keeps moving too.
+- Never hold a pose still. Breathing, weight shift, wind-up, overshoot and overlap are always on.
 - Make every turn real: the body truly turns, and the head leads it.
 - Feet never slide.
 - A seated figure sits on the seat, and the cloth lies over the thighs.

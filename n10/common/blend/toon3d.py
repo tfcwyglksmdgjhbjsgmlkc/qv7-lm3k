@@ -86,7 +86,7 @@ class Toon:
     UPPER, FORE = 0.27, 0.25
 
     def __init__(self, name="toon", col=None):
-        c = dict(skin=(0.866, 0.694, 0.539), coat=(0.40, 0.36, 0.17), coatD=(0.30, 0.27, 0.12), trousers=(0.36, 0.32, 0.15),
+        c = dict(skin=(0.866, 0.694, 0.539), coat=(0.25, 0.22, 0.085), coatD=(0.13, 0.115, 0.04), trousers=(0.22, 0.19, 0.07), puttee=(0.34, 0.30, 0.15), buckle=(0.75, 0.55, 0.16),
                  shoes=(0.12, 0.08, 0.05), cap=(0.38, 0.34, 0.16), visor=(0.10, 0.07, 0.04), hair=(0.12, 0.08, 0.05), button=(0.2, 0.17, 0.08))
         c.update(col or {}); self.c = c
         M = {k: _mat(f"{name}_{k}", v) for k, v in c.items()}
@@ -104,10 +104,11 @@ class Toon:
             _obj(f"{name}_btn{k}", _sph(0.014, 10, 6), M["button"], self.torso, loc=(rb + 0.004, 0, zb), ink=0.0)
         _obj(name + "_belt", _cyl(0.19, 0.04, 24), M["coatD"], self.torso, loc=(0, 0, 0.0), scale=(0.84, 1.02, 1.0), ink=0.011)
         self.skirt = self._skirt(name, M["coat"])
+        self._details(name, M)
         # neck: one slim neck in the face's own skin colour, rising from a collar into the drawn head (no second neck drawn)
         self.neck = _empty(name + "_neck", self.torso, (0, 0, 0.47))
         _obj(name + "_neckm", _cyl(0.034, 0.12), M["skin"], self.neck, loc=(0, 0, 0.05), ink=0.009)
-        _obj(name + "_collar", _cyl(0.07, 0.045, 24), M["coat"], self.torso, loc=(0, 0, 0.475), scale=(0.9, 1.0, 1.0), ink=0.012)
+        _obj(name + "_collar", _cyl(0.068, 0.06, 24), M["coatD"], self.torso, loc=(0, 0, 0.485), scale=(0.9, 1.0, 1.0), ink=0.012)
         self.head = _empty(name + "_head", self.neck, (0, 0, 0.29))
         HR = 0.245; self.HR = HR
         _obj(name + "_skull", _sph(HR, 40, 20), M["skin"], self.head, ink=0.030)
@@ -145,6 +146,8 @@ class Toon:
             _limb(f"{name}_thighm{side}", 0.052, self.THIGH, M["trousers"], th, 0.02)
             kn = _empty(f"{name}_knee{side}", th, (0, 0, -self.THIGH))
             _limb(f"{name}_shinm{side}", 0.046, self.SHIN, M["trousers"], kn, 0.02)
+            for k in range(5):   # puttees: cloth bands wound round the shin
+                _obj(f"{name}_puttee{side}{k}", _cyl(0.052, 0.05, 16), M["puttee"], kn, loc=(0, 0, -self.SHIN + 0.05 + 0.055 * k), rot=(R(7) * (1 if k % 2 else -1), 0, 0), ink=0.007)
             an = _empty(f"{name}_ankle{side}", kn, (0, 0, -self.SHIN))
             _obj(f"{name}_shoe{side}", lambda: bpy.ops.mesh.primitive_cube_add(size=1), M["shoes"], an, loc=(0.045, 0, -0.025), scale=(0.17, 0.085, 0.06), ink=0.01)
             self.leg[side] = (th, kn, an)
@@ -155,10 +158,30 @@ class Toon:
             _limb(f"{name}_upper{side}", 0.045, self.UPPER, M["coat"], sh, 0.02)
             el = _empty(f"{name}_elbow{side}", sh, (0, 0, -self.UPPER))
             _limb(f"{name}_fore{side}", 0.04, self.FORE, M["coat"], el, 0.02)
+            _obj(f"{name}_cuff{side}", _cyl(0.046, 0.04, 16), M["coatD"], el, loc=(0, 0, -self.FORE + 0.03), ink=0.008)
             hd = _empty(f"{name}_hand{side}", el, (0, 0, -self.FORE))
             _obj(f"{name}_handm{side}", _sph(0.05, 16, 8), M["skin"], hd, loc=(0, 0, -0.03), ink=0.021)
             self.arm[side] = (sh, el, hd)
         self.all = [o for o in bpy.data.objects if o.name.startswith(name)]
+
+    def _details(self, name, M):
+        """what makes it a designed uniform and not a test figure: breast pockets with flaps and buttons, shoulder straps,
+        a stand collar, a belt buckle (the cuffs and wrapped lower legs are added with the limbs)"""
+        def front(z, y):
+            r = (0.19 + (0.165 - 0.19) * (z + 0.01) / 0.46); a, b = r * 0.82, r
+            x = a * math.sqrt(max(0.0, 1 - (y / b) ** 2)); ang = math.atan2(y * a * a, x * b * b)   # surface normal angle on the ellipse
+            return x, ang
+        for s_ in (1, -1):
+            y = 0.078 * s_; x, ang = front(0.3, y)
+            _obj(f"{name}_pocket{s_}", lambda: bpy.ops.mesh.primitive_cube_add(size=1), M["coat"], self.torso, loc=(x + 0.004, y, 0.3), rot=(0, 0, ang),
+                 scale=(0.012, 0.085, 0.09), ink=0.009, smooth=False)
+            x2, _ = front(0.35, y)
+            _obj(f"{name}_flap{s_}", lambda: bpy.ops.mesh.primitive_cube_add(size=1), M["coatD"], self.torso, loc=(x2 + 0.01, y, 0.345), rot=(0, R(-8), ang),
+                 scale=(0.014, 0.092, 0.03), ink=0.009, smooth=False)
+            _obj(f"{name}_pbtn{s_}", _sph(0.011, 8, 6), M["button"], self.torso, loc=(x2 + 0.02, y, 0.338), ink=0.0)
+            _obj(f"{name}_strap{s_}", lambda: bpy.ops.mesh.primitive_cube_add(size=1), M["coatD"], self.torso, loc=(0.0, 0.13 * s_, 0.497), rot=(R(-14) * s_, 0, 0),
+                 scale=(0.12, 0.05, 0.014), ink=0.008, smooth=False)
+        _obj(name + "_buckle", lambda: bpy.ops.mesh.primitive_cube_add(size=1), M["buckle"], self.torso, loc=(0.162, 0, 0.0), scale=(0.012, 0.055, 0.045), ink=0.008, smooth=False)
 
     def _skirt(self, name, mat, rings=9, seg=24, top=0.03, hem=-0.25, r0=0.2, r1=0.25):
         """the coat's skirt: a cloth tube from the belt down to the hem, pinned at the belt (top two rings)"""
@@ -349,7 +372,7 @@ def animate(T, frames, fps, path, face_at, gesture=None, blink=(1.3, 3.1, 4.4)):
 # arms: side -> (fwd, out, elbow_fwd, elbow_in) in degrees (fwd: arm forward, out: away from the body, elbow_in: forearm toward the chest)
 NEUTRAL = dict(sit=0.0, lean=0.0, hpitch=0.0, hyaw=0.0, hroll=0.0, bounce=0.0, shake=0.0,
                arms={"L": (4, 7, 12, 0), "R": (4, 7, 12, 0)},
-               brow_up={1: 0.0, -1: 0.0}, brow_in={1: 0.0, -1: 0.0}, eye_open=1.0, eye_size=1.0, eye_up=0.0, mouth="smile", tear=0, sweat=0)
+               brow_up={1: 0.0, -1: 0.0}, brow_in={1: 0.0, -1: 0.0}, eye_open=1.0, eye_size=1.0, eye_up=0.0, mouth="smile", tear=0, sweat=0, name="neutral")
 POSES = {
     "neutral": {},
     "happy": dict(hroll=6, hpitch=-4, arms={"L": (8, 14, 20, 0), "R": (8, 14, 20, 0)}, brow_up={1: 0.012, -1: 0.012}, mouth="smile", eye_size=1.05),
@@ -363,7 +386,7 @@ POSES = {
 
 
 def pose(name, **over):
-    p = {k: (dict(v) if isinstance(v, dict) else v) for k, v in NEUTRAL.items()}
+    p = {k: (dict(v) if isinstance(v, dict) else v) for k, v in NEUTRAL.items()}; p["name"] = name
     for k, v in {**POSES.get(name, {}), **over}.items():
         p[k] = dict(v) if isinstance(v, dict) else v
     return p
@@ -371,50 +394,80 @@ def pose(name, **over):
 
 def perform(T, frames, fps, at, yaw, keys, chair=None, blink=()):
     """at: (x, y) where he stands; yaw: where he faces (rad); keys: [(t, pose, ease_s)]. chair: local x of the seat's middle
-    (behind him) and its height, e.g. (-0.16, 0.45). Sitting lowers the hips back onto the seat over the feet, leaning forward on the
-    way down and up (as people do); seated, the thighs lie on the seat and the shins hang down."""
-    import random
-    rnd = random.Random(7)
+    (behind him) and its height, e.g. (-0.16, 0.45).
+    Never a frozen pose (the guides' rules): he always breathes and shifts his weight; every move winds up a little the other way
+    first and overshoots before it settles (ease in-out back); the head trails the body and the arms trail a beat (overlap);
+    each emotion has its own action while it is held (a bounce, a sigh, a shaking fist, a recoil, a crouch and tremble, a chin tap).
+    Sitting lowers the hips back onto the seat over the feet, leaning forward on the way down and up."""
     def sm(u): u = max(0.0, min(1.0, u)); return u * u * (3 - 2 * u)
+    def back(u, c1=1.25):
+        u = max(0.0, min(1.0, u)); c2 = c1 * 1.525
+        return ((2 * u) ** 2 * ((c2 + 1) * 2 * u - c2)) / 2 if u < 0.5 else ((2 * u - 2) ** 2 * ((c2 + 1) * (u * 2 - 2) + c2) + 2) / 2
     def state(t):
         cur = keys[0][1]
         for i in range(1, len(keys)):
             t1, p1, d = keys[i]
             if t < t1: break
-            u = sm((t - t1) / max(d, 1e-3)); prev = cur
-            cur = {}
+            x = (t - t1) / max(d, 1e-3); us, ub = sm(x), back(x); prev = cur; cur = {}
             for k, v in p1.items():
-                a = prev[k]
+                a = prev[k]; u = us if k == "sit" else ub
                 if isinstance(v, dict): cur[k] = {kk: (tuple(a[kk][j] + (v[kk][j] - a[kk][j]) * u for j in range(len(v[kk]))) if isinstance(v[kk], tuple) else a[kk] + (v[kk] - a[kk]) * u) for kk in v}
-                elif isinstance(v, str): cur[k] = v if u >= 0.5 else a
+                elif isinstance(v, str): cur[k] = v if us >= 0.5 else a
                 else: cur[k] = a + (v - a) * u
         return cur
+    def active(t):
+        i = 0
+        for j, (t1, _, _) in enumerate(keys):
+            if t >= t1: i = j
+        return keys[i][1].get("name", "neutral"), t - keys[i][0]
     sx, sz = chair if chair else (-0.16, 0.45)
+    TAU = 2 * math.pi
     for f in frames:
-        t = (f - 1) / fps; P = state(t)
+        t = (f - 1) / fps; P = state(t); PA = state(max(0.0, t - 0.05)); PH = state(max(0.0, t - 0.09))
+        name, tb = active(t); w = sm(tb / 0.35)
         T.root.location = (*at, 0); T.root.rotation_euler = (0, 0, yaw)
-        k = sm(P["sit"]); mid = math.sin(math.pi * k)                       # 0 standing, 1 seated; mid = halfway (leaning most)
-        bounce = P["bounce"] * 0.018 * abs(math.sin(t * 2 * math.pi * 3.2)); shake = P["shake"] * 0.006 * math.sin(t * 2 * math.pi * 11)
-        hipx = (sx * k) + shake; hipz = T.HIP + (sz + 0.06 - T.HIP) * k - 0.02 * mid + bounce
-        T.hips.location = (hipx, 0, hipz); T.hips.rotation_euler = (0, 0, 0)
-        lean = R(P["lean"]) + R(32) * mid - R(4) * k                         # lean forward through the sit-down and stand-up
-        T.torso.rotation_euler = (0, lean, 0)
-        # legs: feet stay planted; seated, they sit a little forward under the knees
-        for side, yo in (("L", 0.0), ("R", 0.0)):
-            fx = 0.30 * k + 0.0 * (1 - k); th, shn = T.ik((hipx, hipz), (fx, T.ANK), T.THIGH, T.SHIN)
+        k = sm(P["sit"]); mid = math.sin(math.pi * k); stand = 1 - k
+        # ---- always alive: breathing, a slow weight shift, small head drift
+        breath = math.sin(TAU * 0.27 * t); sway = math.sin(TAU * 0.3 * t + 0.7)
+        # ---- each emotion's own action while it is held
+        bz = 0.0; blean = 0.0; broll = 0.0; byaw = 0.0; bpitch = 0.0; arm_extra = {"L": [0, 0, 0, 0], "R": [0, 0, 0, 0]}
+        if name == "happy":
+            bz += 0.014 * abs(math.sin(TAU * 1.6 * tb)) * w * stand; broll += 5 * math.sin(TAU * 0.8 * tb) * w
+        elif name == "laugh":
+            blean += 4 * math.sin(TAU * 3.2 * tb) * w; byaw += 6 * math.sin(TAU * 0.9 * tb) * w
+        elif name == "sad":
+            sigh = math.sin(math.pi * min(1.0, tb / 1.1)); blean -= 5 * sigh * w; bpitch -= 8 * sigh * w; byaw += 5 * math.sin(TAU * 0.35 * tb) * w
+            for sd in ("L", "R"): arm_extra[sd][1] += 4 * sigh * w
+        elif name == "angry":
+            arm_extra["R"][2] += 16 * math.sin(TAU * 3.0 * tb) * w; arm_extra["L"][2] += 10 * math.sin(TAU * 3.0 * tb + 1.6) * w
+            blean += 2.5 * math.sin(TAU * 1.5 * tb) * w; bpitch += 3 * math.sin(TAU * 1.5 * tb) * w
+        elif name == "surprised":
+            hop = math.exp(-((tb - 0.16) / 0.09) ** 2); bz += 0.04 * hop * stand; blean -= 4 * hop; bpitch -= 6 * hop
+        elif name == "scared":
+            bz -= 0.055 * w * stand; byaw += 8 * math.sin(TAU * 0.6 * tb) * w
+        elif name == "thinking":
+            arm_extra["R"][2] += 7 * (0.5 + 0.5 * math.sin(TAU * 2.2 * tb)) * w; broll += 6 * math.sin(TAU * 0.4 * tb) * w; byaw += 4 * math.sin(TAU * 0.25 * tb) * w
+        bounce = P["bounce"] * 0.02 * abs(math.sin(TAU * 3.2 * t)); shake = P["shake"] * 0.006 * math.sin(TAU * 11 * t)
+        hipx = sx * k + shake; hipz = T.HIP + (sz + 0.06 - T.HIP) * k - 0.02 * mid + bounce + bz + 0.004 * breath * stand
+        T.hips.location = (hipx, 0.009 * sway * stand, hipz); T.hips.rotation_euler = (R(1.5) * sway * stand, 0, R(2) * sway * stand)
+        lean = R(P["lean"] + blean) + R(32) * mid - R(4) * k + R(1.3) * breath
+        T.torso.rotation_euler = (-R(1.5) * sway * stand, lean, -R(2) * sway * stand)
+        for side in ("L", "R"):
+            fx = 0.30 * k; th, shn = T.ik((hipx, hipz), (fx, T.ANK), T.THIGH, T.SHIN)
             tj, kj, aj = T.leg[side]
             tj.rotation_euler = (0, -th, 0); kj.rotation_euler = (0, -(shn - th), 0); aj.rotation_euler = (0, shn, 0)
         for side, sg in (("L", 1), ("R", -1)):
-            fw, out, ef, ei = P["arms"][side]; sj, ej, hj = T.arm[side]
-            fw += 25 * mid                                                    # hands come forward to balance as he sits or stands
-            sj.rotation_euler = (R(out) * sg, -R(fw) - lean * 0.0, 0); ej.rotation_euler = (-R(ei) * sg, -R(ef), 0)
-        T.neck.rotation_euler = (R(P["hroll"]) * 0.5, R(P["hpitch"]) * 0.5 - lean * 0.4, R(P["hyaw"]) * 0.5)
-        T.head.rotation_euler = (R(P["hroll"]) * 0.5, R(P["hpitch"]) * 0.5, R(P["hyaw"]) * 0.5)
-        # face
+            fw, out, ef, ei = PA["arms"][side]; ex = arm_extra[side]; sj, ej, hj = T.arm[side]
+            fw += 25 * mid + 2.5 * breath + ex[0]; out += ex[1] + 1.5 * breath; ef += ex[2]; ei += ex[3]
+            sj.rotation_euler = (R(out) * sg, -R(fw), 0); ej.rotation_euler = (-R(ei) * sg, -R(ef), 0)
+        hr, hp, hy = PH["hroll"] + broll, PH["hpitch"] + bpitch + 1.5 * math.sin(TAU * 0.21 * t + 1), PH["hyaw"] + byaw
+        T.neck.rotation_euler = (R(hr) * 0.5, R(hp) * 0.5 - lean * 0.4, R(hy) * 0.5)
+        T.head.rotation_euler = (R(hr) * 0.5, R(hp) * 0.5, R(hy) * 0.5)
+        # modelled face (hidden when the drawn 2D head is used)
         for s_ in (1, -1):
             pv, b, base = T.brows[s_]
             pv.location = (base[0], base[1], base[2] + P["brow_up"][s_]); b.rotation_euler = (R(90) - R(P["brow_in"][s_]) * s_, 0, 0)
-        bl = min([abs(t - tb) for tb in blink] + [9])
+        bl = min([abs(t - tb_) for tb_ in blink] + [9])
         lid = 0.12 if bl < 0.05 else (0.5 if bl < 0.09 else 1.0)
         for i, e in enumerate(T.eyes):
             x0, y0, z0 = T.eye0[i]; e.location = (x0, y0, z0 + P["eye_up"])
