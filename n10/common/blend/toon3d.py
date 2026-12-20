@@ -98,7 +98,7 @@ class Toon:
         # (simulated: pinned at the belt, it swings with the steps, drapes over the thighs when he sits and never passes through the legs)
         _obj(name + "_coat", lambda: bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=0.19, radius2=0.165, depth=0.46), M["coat"], self.torso,
              loc=(0, 0, 0.22), scale=(0.82, 1.0, 1.0), ink=0.023)
-        _obj(name + "_shoulders", _sph(0.165, 24, 12), M["coat"], self.torso, loc=(0, 0, 0.43), scale=(0.82, 1.0, 0.42), ink=0.023)
+        _obj(name + "_shoulders", _sph(0.165, 24, 12), M["coat"], self.torso, loc=(0, 0, 0.43), scale=(0.82, 1.14, 0.42), ink=0.023)   # wide enough that the sleeves grow out of it
         for k in range(3):
             zb = 0.36 - 0.12 * k; rb = (0.19 + (0.165 - 0.19) * (zb - (-0.01)) / 0.46) * 0.82
             _obj(f"{name}_btn{k}", _sph(0.014, 10, 6), M["button"], self.torso, loc=(rb + 0.004, 0, zb), ink=0.0)
@@ -109,7 +109,7 @@ class Toon:
         self.neck = _empty(name + "_neck", self.torso, (0, 0, 0.47))
         _obj(name + "_neckm", _cyl(0.034, 0.12), M["skin"], self.neck, loc=(0, 0, 0.05), ink=0.009)
         _obj(name + "_collar", _cyl(0.068, 0.06, 24), M["coatD"], self.torso, loc=(0, 0, 0.485), scale=(0.9, 1.0, 1.0), ink=0.012)
-        self.head = _empty(name + "_head", self.neck, (0, 0, 0.29))
+        self.head = _empty(name + "_head", self.neck, (0, 0, 0.35))    # a short neck shows between the collar and the head
         HR = 0.245; self.HR = HR
         _obj(name + "_skull", _sph(HR, 40, 20), M["skin"], self.head, ink=0.030)
         # hair at the back of the head, under the cap
@@ -141,9 +141,10 @@ class Toon:
         self._cut(name + "_visor", keep=lambda v: v.co.x > -0.02)
         # legs (L = +Y, R = -Y)
         self.leg = {}
+        _obj(name + "_seatm", _sph(0.15, 24, 12), M["trousers"], self.hips, loc=(0, 0, -0.04), scale=(0.78, 1.02, 0.55), ink=0.02)   # the trousers' seat joins both legs under the hem
         for s, side in ((1, "L"), (-1, "R")):
             th = _empty(f"{name}_thigh{side}", self.hips, (0, 0.085 * s, 0))
-            _limb(f"{name}_thighm{side}", 0.052, self.THIGH, M["trousers"], th, 0.02)
+            _limb(f"{name}_thighm{side}", 0.06, self.THIGH, M["trousers"], th, 0.02)
             kn = _empty(f"{name}_knee{side}", th, (0, 0, -self.THIGH))
             _limb(f"{name}_shinm{side}", 0.046, self.SHIN, M["trousers"], kn, 0.02)
             for k in range(5):   # puttees: cloth bands wound round the shin
@@ -155,6 +156,7 @@ class Toon:
         self.arm = {}
         for s, side in ((1, "L"), (-1, "R")):
             sh = _empty(f"{name}_shoulder{side}", self.torso, (0, 0.185 * s, 0.43))
+            _obj(f"{name}_shcap{side}", _sph(0.052, 16, 8), M["coat"], sh, ink=0.0)   # the sleeve's top, merged into the shoulder (no ink line across the body)
             _limb(f"{name}_upper{side}", 0.045, self.UPPER, M["coat"], sh, 0.02)
             el = _empty(f"{name}_elbow{side}", sh, (0, 0, -self.UPPER))
             _limb(f"{name}_fore{side}", 0.04, self.FORE, M["coat"], el, 0.02)
@@ -183,7 +185,7 @@ class Toon:
                  scale=(0.12, 0.05, 0.014), ink=0.008, smooth=False)
         _obj(name + "_buckle", lambda: bpy.ops.mesh.primitive_cube_add(size=1), M["buckle"], self.torso, loc=(0.162, 0, 0.0), scale=(0.012, 0.055, 0.045), ink=0.008, smooth=False)
 
-    def _skirt(self, name, mat, rings=9, seg=24, top=0.03, hem=-0.25, r0=0.2, r1=0.25):
+    def _skirt(self, name, mat, rings=6, seg=24, top=0.03, hem=-0.13, r0=0.196, r1=0.212):   # a short fitted hem over the hips, not a skirt
         """the coat's skirt: a cloth tube from the belt down to the hem, pinned at the belt (top two rings)"""
         me = bpy.data.meshes.new(name + "_skirt"); bm = bmesh.new(); vs = []
         for i in range(rings):
@@ -487,10 +489,10 @@ def perform(T, frames, fps, at, yaw, keys, chair=None, blink=()):
 
 
 # ================================================================== the drawn 2D head on the 3D body
-HEAD_PARTS = ("_skull", "_hair", "_eye", "_glint", "_brow", "_smile", "_frown", "_flat", "_O", "_laugh", "_tongue", "_grim", "_teeth",
+HEAD_PARTS = ("_neckm", "_skull", "_hair", "_eye", "_glint", "_brow", "_smile", "_frown", "_flat", "_O", "_laugh", "_tongue", "_grim", "_teeth",
               "_tear", "_sweat", "_cap", "_band", "_visor")
 K_UNIT = 0.245 / 23          # metres per drawing unit (the drawn head's radius is 23 units, the 3D head's 0.245 m)
-BOX = (-49, 47, -2, 74)      # the drawn head's box around the neck point, in drawing units (l, r, b, t)
+BOX = (-49, 47, -20, 74)     # the drawn head's box around the neck point, in drawing units (l, r, b, t); the drawn neck reaches 18 units down, into the collar
 
 
 def head_angles(T, cam, frames, path_json):

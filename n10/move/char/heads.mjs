@@ -11,5 +11,5 @@ const n = Object.keys(frames).length;
 const tr = { name: track, outfit: CAST.soldier, t0: 0, t1: (n - 1) / FPS, speaker: null, plan: { frames }, blinkSeed: 3, seed: 2, keys: FACES(f) };
 const out = `${CJ}/char/frames/${track}`; fs.mkdirSync(out, { recursive: true });
 const NY = 60;
-for (const [fr, P] of build(tr)) { P.noNeck = true; fs.writeFileSync(`${out}/h_${String(fr).padStart(4, '0')}.png`, R.renderBox(R.headOnly(P, NY), -49, 47, NY - 2, NY + 74)); }
+for (const [fr, P] of build(tr)) { P.noNeck = false; P.neckExt = 10; P.neckW = 8.5; fs.writeFileSync(`${out}/h_${String(fr).padStart(4, '0')}.png`, R.renderBox(R.headOnly(P, NY), -49, 47, NY - 20, NY + 74)); }
 console.log('heads drawn', n);

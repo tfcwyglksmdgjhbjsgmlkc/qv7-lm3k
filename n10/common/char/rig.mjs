@@ -303,7 +303,7 @@ function head(g, P, neck) {
     F.browL = [lerp(bl[0], mh, Q), lerp(bl[1], ma, Q)]; F.browR = [lerp(br[0], mh, Q), lerp(br[1], -ma, Q)];
   }
   const turn = clamp(F.look - 0.5 * (1 - Q), -1, 1) * (1 - Q), sq = F.sq ?? 0;   // seen from the side the face turns the way the body faces (a true side view), easing to centred as it turns to us
-  if (!P.noNeck) limb(g, [[neck[0], neck[1] - 2], [neck[0] - 0.5, neck[1] + 7]], -0.1, 3.4, skin);   // on a 3D body the body has its own neck
+  if (!P.noNeck) limb(g, [[neck[0], neck[1] - (P.neckExt ?? 2)], [neck[0] - 0.5, neck[1] + 7]], -0.1, P.neckW ?? 3.4, skin);   // neckExt: a longer neck reaching down into a 3D collar
   const H = new THREE.Group(); H.position.set(neck[0] - 1 + (F.hx ?? 0), neck[1] + 4 + (F.hy ?? 0), 1.0); H.rotation.z = -(F.tilt ?? 0); H.scale.set(1 - sq * 0.1, 1 + sq * 0.12, 1); g.add(H);
   const hy = R - 1, fx = turn * 8.5 + (F.nodX ?? 0), fy = (F.nod ?? 0);   // nod: features slide down a little (head pitch)
   // hair behind the head (bun, long back hair)
