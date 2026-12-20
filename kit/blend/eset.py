@@ -78,10 +78,12 @@ def leaflets(center, t0, t1, n=60, spread=14.0, z0=24.0, seed=4, land=None):
         o = box(f"leaflet{k}", (0, 0, 0), (0.21, 0.15, 0.002), pap); objs.append(o)
         x0 = center[0] + random.uniform(-spread, spread); y0 = center[1] + random.uniform(-spread * 0.6, spread * 0.6); zz = z0 + random.uniform(-4, 4)
         vz = random.uniform(1.3, 2.2); ph = random.uniform(0, 6.3); sw = random.uniform(0.4, 1.0)
-        if land and k == 0: x0, y0 = land[0], land[1]; vz = (zz - 1.2) / (land[2] - t0)
+        lz = land[3] if land and len(land) > 3 else 1.2
+        if land and k == 0: x0, y0 = land[0], land[1]; vz = (zz - lz) / (land[2] - t0)
         for t in [t0 + i * 0.1 for i in range(int((t1 - t0) / 0.1) + 2)]:
-            u = t - t0; z = max(0.02 if not (land and k == 0) else 1.2, zz - vz * u)
-            o.location = (x0 + sw * math.sin(u * 2.1 + ph), y0 + sw * 0.6 * math.cos(u * 1.7 + ph), z)
+            u = t - t0; z = max(0.02 if not (land and k == 0) else lz, zz - vz * u)
+            fade = 1.0 if not (land and k == 0) else max(0.0, min(1.0, (land[2] - t) / 1.2))   # the caught one ends exactly at the hand
+            o.location = (x0 + fade * sw * math.sin(u * 2.1 + ph), y0 + fade * sw * 0.6 * math.cos(u * 1.7 + ph), z)
             o.rotation_euler = (0.6 * math.sin(u * 2.6 + ph), 0.5 * math.cos(u * 2.2 + ph), u * 0.8 + ph)
             o.keyframe_insert("location", frame=F(t)); o.keyframe_insert("rotation_euler", frame=F(t))
     return objs

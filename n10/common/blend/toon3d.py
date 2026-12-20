@@ -85,7 +85,9 @@ class Toon:
     HIP, THIGH, SHIN, ANK = 0.84, 0.40, 0.39, 0.056
     UPPER, FORE = 0.27, 0.25
 
-    def __init__(self, name="toon", col=None):
+    def __init__(self, name="toon", col=None, plain=False, tie=False):
+        """plain: a jacket or suit with no uniform details (no pockets, straps, buckle or leg wraps); tie: a white shirt and a tie"""
+        self.plain = plain
         c = dict(skin=(0.866, 0.694, 0.539), coat=(0.25, 0.22, 0.085), coatD=(0.13, 0.115, 0.04), trousers=(0.22, 0.19, 0.07), puttee=(0.34, 0.30, 0.15), buckle=(0.75, 0.55, 0.16),
                  shoes=(0.12, 0.08, 0.05), cap=(0.38, 0.34, 0.16), visor=(0.10, 0.07, 0.04), hair=(0.12, 0.08, 0.05), button=(0.2, 0.17, 0.08))
         c.update(col or {}); self.c = c
@@ -104,7 +106,12 @@ class Toon:
             _obj(f"{name}_btn{k}", _sph(0.014, 10, 6), M["button"], self.torso, loc=(rb + 0.004, 0, zb), ink=0.0)
         _obj(name + "_belt", _cyl(0.19, 0.04, 24), M["coatD"], self.torso, loc=(0, 0, 0.0), scale=(0.84, 1.02, 1.0), ink=0.011)
         self.skirt = self._skirt(name, M["coat"])
-        self._details(name, M)
+        if not plain: self._details(name, M)
+        if tie:
+            M["shirt"] = _mat(f"{name}_shirt", (0.85, 0.84, 0.8)); M["tie"] = _mat(f"{name}_tie", (0.03, 0.05, 0.14))
+            _obj(name + "_shirt", lambda: bpy.ops.mesh.primitive_cone_add(vertices=3, radius1=0.07, radius2=0.0, depth=0.16), M["shirt"], self.torso,
+                 loc=(0.152, 0, 0.4), rot=(0, R(90), 0), scale=(1.0, 1.0, 0.08), ink=0.0, smooth=False)
+            _obj(name + "_tie", lambda: bpy.ops.mesh.primitive_cube_add(size=1), M["tie"], self.torso, loc=(0.163, 0, 0.36), scale=(0.01, 0.03, 0.15), ink=0.0, smooth=False)
         # neck: one slim neck in the face's own skin colour, rising from a collar into the drawn head (no second neck drawn)
         self.neck = _empty(name + "_neck", self.torso, (0, 0, 0.47))
         _obj(name + "_neckm", _cyl(0.034, 0.12), M["skin"], self.neck, loc=(0, 0, 0.05), ink=0.009)
@@ -147,7 +154,7 @@ class Toon:
             _limb(f"{name}_thighm{side}", 0.06, self.THIGH, M["trousers"], th, 0.02)
             kn = _empty(f"{name}_knee{side}", th, (0, 0, -self.THIGH))
             _limb(f"{name}_shinm{side}", 0.046, self.SHIN, M["trousers"], kn, 0.02)
-            for k in range(5):   # puttees: cloth bands wound round the shin
+            for k in range(0 if plain else 5):   # puttees: cloth bands wound round the shin
                 _obj(f"{name}_puttee{side}{k}", _cyl(0.052, 0.05, 16), M["puttee"], kn, loc=(0, 0, -self.SHIN + 0.05 + 0.055 * k), rot=(R(7) * (1 if k % 2 else -1), 0, 0), ink=0.007)
             an = _empty(f"{name}_ankle{side}", kn, (0, 0, -self.SHIN))
             _obj(f"{name}_shoe{side}", lambda: bpy.ops.mesh.primitive_cube_add(size=1), M["shoes"], an, loc=(0.045, 0, -0.025), scale=(0.17, 0.085, 0.06), ink=0.01)
@@ -523,7 +530,8 @@ def face_card(T, cam, frames, png_dir, name="headcard", fwd=0.03):
     m = bpy.data.materials.new(name); m.use_nodes = True; n, lk = m.node_tree.nodes, m.node_tree.links
     for x in list(n): n.remove(x)
     out = n.new("ShaderNodeOutputMaterial"); tx = n.new("ShaderNodeTexImage"); tx.image = img; tx.interpolation = "Cubic"
-    iu = tx.image_user; iu.frame_duration = len(files); iu.frame_start = 1; iu.frame_offset = 0; iu.use_auto_refresh = True
+    last = int("".join(ch for ch in files[-1] if ch.isdigit()))   # files are named by the scene frame number
+    iu = tx.image_user; iu.frame_duration = last; iu.frame_start = 1; iu.frame_offset = 0; iu.use_auto_refresh = True
     em = n.new("ShaderNodeEmission"); tr = n.new("ShaderNodeBsdfTransparent"); mx = n.new("ShaderNodeMixShader")
     lk.new(tx.outputs["Color"], em.inputs["Color"]); lk.new(tx.outputs["Alpha"], mx.inputs[0]); lk.new(tr.outputs[0], mx.inputs[1]); lk.new(em.outputs[0], mx.inputs[2])
     lk.new(mx.outputs[0], out.inputs[0]); m.blend_method = "HASHED"; o.data.materials.append(m); o.visible_shadow = True

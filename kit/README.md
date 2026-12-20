@@ -40,3 +40,9 @@ Asset builds and quick checks can run with `PLAN=1`, which skips the per-frame c
 - Give the body its own slim neck in the face's skin colour. The drawn head has none, so there is never a second neck.
 - Colours: Blender works in linear colour, so convert a drawing's sRGB colour (about value^2.2) before you match it.
 - Cloth collides with hidden solid capsules, never with the outlined open tubes of the limbs.
+
+## story3d.py
+Clothes for more people (`person(name, kind)`: soldier, soldier_old, officer, officer_old in a suit and tie, backpacker), props
+(`rifle`, `paper`, `free_paper`), poses solved from hand targets (`ARMS`: att, salute, ready, holdout, read, lap, handsup, open,
+point, reach, toss, fist), `hold()` to carry a prop in both hands, slung on the back or resting in the set (moves blend smoothly),
+`scale_keys()`, `gesture_from()` (carry a rifle while walking) and `finish()` (head angles, drawn heads, cloth bake, save).
