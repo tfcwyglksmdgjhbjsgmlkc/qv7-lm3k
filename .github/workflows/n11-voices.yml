@@ -1,0 +1,51 @@
+name: n11 voices
+
+# Run by hand only (Actions tab > this workflow > Run workflow). Never runs on push.
+# Makes one Cartesia MP3 per line of n11/voice/lines.json with the CARTESIA_API_KEY secret
+# and commits them to n11/voice/mp3/. The preview and the HD render read the voices from there.
+on:
+  workflow_dispatch:
+    inputs:
+      lines:
+        description: 'Only remake these line ids (space separated). Leave empty to make every line.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: n11-voices
+  cancel-in-progress: false
+
+jobs:
+  voices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: bash n11/ci/apt.sh ffmpeg
+      - name: Make voices with Cartesia
+        env:
+          CARTESIA_API_KEY: ${{ secrets.CARTESIA_API_KEY }}
+          ONLY: ${{ github.event.inputs.lines }}
+        run: |
+          set -o pipefail
+          python3 n11/voice/cartesia.py n11/voice/mp3 $ONLY | tee log.txt
+          n=$(ls n11/voice/mp3/*.mp3 | wc -l); echo "$n voice files in the folder"
+          { echo '### Voices'; echo "$n voice files in the folder"; echo '```'; cat log.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep a copy as a download
+        uses: actions/upload-artifact@v4
+        with:
+          name: n11-voices
+          path: n11/voice/mp3/
+      - name: Commit the MP3s
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add n11/voice/mp3
+          git diff --cached --quiet && { echo "Nothing new to commit."; exit 0; }
+          git commit -m "Add voices"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
+          exit 1

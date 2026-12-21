@@ -1,0 +1,127 @@
+{
+ "title": "Single episode: the ball at the top of the tower",
+ "model_id": "sonic-3.6",
+ "language": "en",
+ "how_it_works": "The voices workflow makes one MP3 per line with Cartesia into n11/voice/mp3. The preview and the HD render fit the animation to these lines. An empty voice_id means: search the Cartesia library with 'search' and 'gender' and take the first voice no other character uses.",
+ "characters": {
+  "host": {
+   "voice_id": "",
+   "name": "Leo",
+   "search": "Leo",
+   "gender": "masculine",
+   "spk": "nar",
+   "kokoro": "am_michael",
+   "speed": 1.15,
+   "note": "fast, joking storyteller, about 3 words a second"
+  },
+  "boss": {
+   "voice_id": "",
+   "search": "gruff",
+   "gender": "masculine",
+   "spk": "boss",
+   "kokoro": "am_fenrir",
+   "speed": 1.05,
+   "note": "the engineer's boss: loud, unimpressed, then speechless"
+  }
+ },
+ "lines": [
+  {
+   "part": 1,
+   "id": "h01",
+   "character": "host",
+   "emotion": "anticipation",
+   "text": "He hung a six-hundred-sixty-ton steel ball... at the very top of a skyscraper."
+  },
+  {
+   "part": 1,
+   "id": "h02",
+   "character": "host",
+   "emotion": "neutral",
+   "text": "The tallest tower on Earth, next to a fault line, in a city where typhoons hit every summer."
+  },
+  {
+   "part": 1,
+   "id": "h03",
+   "character": "host",
+   "emotion": "neutral",
+   "text": "And instead of thicker walls, he wants a giant ball dangling from cables inside it."
+  },
+  {
+   "part": 1,
+   "id": "h04",
+   "character": "boss",
+   "emotion": "angry",
+   "text": "Are we building an office tower, or a wrecking ball?"
+  },
+  {
+   "part": 1,
+   "id": "h05",
+   "character": "host",
+   "emotion": "surprised",
+   "text": "But it gets weirder. He paints it gold... and opens the room so tourists can come and stare at it."
+  },
+  {
+   "part": 1,
+   "id": "h06",
+   "character": "host",
+   "emotion": "neutral",
+   "text": "For years it barely moves. His boss calls it the world's priciest Christmas ornament."
+  },
+  {
+   "part": 1,
+   "id": "h07",
+   "character": "host",
+   "emotion": "anticipation",
+   "text": "Then, one August morning, the strongest typhoon in years slams into the city."
+  },
+  {
+   "part": 1,
+   "id": "h08",
+   "character": "host",
+   "emotion": "scared",
+   "text": "Two hundred kilometres an hour. The whole tower starts to sway. Lamps swing. Coffee spills."
+  },
+  {
+   "part": 1,
+   "id": "h09",
+   "character": "host",
+   "emotion": "excited",
+   "text": "And the ball wakes up. It swings more than a metre, the biggest swing it has ever made."
+  },
+  {
+   "part": 1,
+   "id": "h10",
+   "character": "host",
+   "emotion": "neutral",
+   "text": "But always the opposite way. When the tower leans left, the ball pulls right."
+  },
+  {
+   "part": 1,
+   "id": "h11",
+   "character": "host",
+   "emotion": "neutral",
+   "text": "Ever carried a full bowl of soup on a bumpy bus? You lean against every bump so it doesn't spill."
+  },
+  {
+   "part": 1,
+   "id": "h12",
+   "character": "host",
+   "emotion": "amazed",
+   "text": "That's the ball, leaning against every gust, so a hundred and one floors stay steady."
+  },
+  {
+   "part": 1,
+   "id": "h13",
+   "character": "boss",
+   "emotion": "surprised",
+   "text": "Okay... can we give it a name?"
+  },
+  {
+   "part": 1,
+   "id": "h14",
+   "character": "host",
+   "emotion": "excited",
+   "text": "Today it has its own cartoon mascots. They're called the Damper Babies."
+  }
+ ]
+}
