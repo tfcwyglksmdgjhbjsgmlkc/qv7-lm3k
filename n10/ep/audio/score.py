@@ -42,7 +42,16 @@ def jungle_bed(t0, t1, g=1.0):
     birds(t0 + 0.2, t1 - 0.3, 0.02 * g)
     put(sfx, t0, lpf(noise(d), 1100) * env(len(tk), 0.3, 0.3), 0.035 * g)
 jungle_bed(0.0, 6.7); jungle_bed(14.0, 19.45); jungle_bed(19.45, 27.85); jungle_bed(40.95, END)
-rustle(0.4, 1.0, 0.06); click(3.3, 0.08)                                       # leaves, a rifle bolt
+# the hook: two rifle shots crack through the jungle, birds scatter, he works the bolt
+def gunshot(t, g=1.0):
+    tk = tk_(0.9); crack = hpf(noise(0.9), 1800) * np.exp(-tk * 55); body = lpf(noise(0.9), 700) * np.exp(-tk * 9)
+    put(sfx, t, crack * 0.9 + body * 0.8, 0.55 * g); boom(t, 0.35 * g)
+    put(sfx, t + 0.18, lpf(noise(0.9), 1200) * np.exp(-tk * 5), 0.05 * g)       # the echo off the trees
+for st in (0.15, 1.65): gunshot(st); click(st + 0.55, 0.12); click(st + 0.7, 0.1)
+birds(0.3, 1.8, 0.06); rustle(0.2, 1.2, 0.09); click(3.3, 0.08)
+# one continuous take: a whoosh carries each camera whip between scenes
+for tt, up in ((6.55, True), (13.85, True), (19.3, False), (40.8, False)): whoosh(tt, 0.4, 0.22, up)
+whoosh(27.4, 0.6, 0.2); rumble(27.5, 28.4, 0.12, 400)                                # diving into the fire and out of another
 # the beach: waves and wind
 d = 14.0 - 6.7; put(sfx, 6.7, lpf(noise(d), 700) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.18 * tk_(d))) * env(int(d * SR), 0.3, 0.3), 0.12)
 for tt in (8.7,): step(tt, 0.12); click(tt + 0.05, 0.06)                       # the salute: heels together

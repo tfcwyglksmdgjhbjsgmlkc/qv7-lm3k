@@ -12,7 +12,7 @@ const out = `${CJ}/char/frames/head_${track}`; fs.rmSync(out, { recursive: true,
 const NY = 60; let n = 0;
 for (const [fr, P] of build(tr)) {
   if (!(fr in frames)) continue;
-  P.noNeck = false; P.neckExt = 10; P.neckW = 8.5;
+  P.noNeck = false; P.neckExt = 15; P.neckW = 8.5;
   fs.writeFileSync(`${out}/h_${String(fr).padStart(4, '0')}.png`, R.renderBox(R.headOnly(P, NY), -49, 47, NY - 20, NY + 74)); n++;
 }
 console.log('heads drawn', track, n);

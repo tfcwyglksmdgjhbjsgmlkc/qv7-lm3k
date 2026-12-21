@@ -31,14 +31,19 @@ fl = leaflets((2.0, -12.0), 14.6, T1, n=70, spread=12, z0=24, land=(hp.x, hp.y, 
 key_vis(fl[0], 14.6, CATCH)              # from here the one he caught is the sheet in his hand
 HD = Vector((2.0, -1.0, 1.6))
 cam, E = camera()
-cam_keys(cam, E, [
-    (14.0, (2.5, 0.95, 0.9), Vector((-9.0, -16.0, 25.0)), HD, 20, 9.0),     # the plane coming over the trees
-    (14.9, (2.5, 0.95, 0.92), Vector((-2.0, -16.0, 24.5)), HD, 20, 9.0),    # right overhead, leaflets spilling out
-    (15.6, (2.5, 0.95, 0.95), Vector((1.0, -12.0, 14.0)), HD, 20, 9.0),     # the leaflets flutter down
+KC = [
+    (14.0, (3.35, 0.85, 0.9), Vector((-9.0, -16.0, 25.0)), HD, 20, 9.0),    # the plane coming over the trees, his whole face low in frame
+    (14.9, (2.55, 1.1, 0.75), Vector((-2.0, -16.0, 24.5)), HD, 20, 9.0),    # right overhead, leaflets spilling out
+    (15.5, (2.5, 0.95, 0.95), Vector((1.5, -9.0, 9.0)), HD, 20, 9.0),       # the leaflets flutter down
+    (15.95, (2.48, 0.95, 1.1), HD + Vector((0, 0, 0.55)), HD, 24, 6.0),      # down to him reaching up, his head always in frame
     (16.4, (2.45, 0.95, 1.2), HD + Vector((0, 0, 0.1)), HD, 28, 4.0),
     (18.2, (2.3, 0.7, 1.3), HD + Vector((0, 0, -0.05)), HD, 32, 3.2),
     (19.45, (2.25, 0.6, 1.32), HD + Vector((0, 0, -0.05)), HD, 33, 3.0),
-])
+]
+KC = whip_in(KC, T0, (0, 0, 8.0))
+cam_keys(cam, E, whip_out(KC, T1, right_of((2.25, 0.6), HD) * 3.0))
+shake(E, 14.3, 15.9, 0.06, 1.5)                    # the plane's roar shakes the air
+shake(E, 18.2, 18.6, 0.05, 1.0); shake(E, T0, T1, 0.012, 4.0)
 planned(14.0, 15.9)
 finalize(cam, E, "L", samples=8, res=(288, 512), exposure=0.45)
 finish("L", [(S, "sold_L")])

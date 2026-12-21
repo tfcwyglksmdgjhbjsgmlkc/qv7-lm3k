@@ -116,7 +116,7 @@ class Toon:
         self.neck = _empty(name + "_neck", self.torso, (0, 0, 0.47))
         _obj(name + "_neckm", _cyl(0.034, 0.12), M["skin"], self.neck, loc=(0, 0, 0.05), ink=0.009)
         _obj(name + "_collar", _cyl(0.068, 0.06, 24), M["coatD"], self.torso, loc=(0, 0, 0.485), scale=(0.9, 1.0, 1.0), ink=0.012)
-        self.head = _empty(name + "_head", self.neck, (0, 0, 0.35))    # a short neck shows between the collar and the head
+        self.head = _empty(name + "_head", self.neck, (0, 0, 0.40))    # a short neck shows between the collar and the head
         HR = 0.245; self.HR = HR
         _obj(name + "_skull", _sph(HR, 40, 20), M["skin"], self.head, ink=0.030)
         # hair at the back of the head, under the cap

@@ -34,12 +34,17 @@ hold(S, let, FR, FPS, [(T0, "handR", 0.3), (22.75, "world", 0.3)], world=Matrix.
 scale_keys(let, FR, FPS, [(T0, 1.0, 0), (23.05, 0, 0)])    # it burns
 HD = Vector((6.0, -0.15, 1.2)); HDS = Vector((6.0, -0.15, 1.6))
 cam, E = camera()
-cam_keys(cam, E, [
+FV = Vector(FIRE)
+KC = [
     (19.45, (6.7, -3.1, 1.15), HD + Vector((0, 0, -0.15)), HD, 28, 4.0),
     (22.6, (6.45, -2.6, 1.15), HD + Vector((0, 0, -0.12)), HD, 32, 3.2),
     (23.8, (6.9, -3.6, 1.6), HD, HD, 26, 5.0),
     (26.0, (7.3, -4.4, 2.1), HDS + Vector((0, 0, -0.1)), HDS, 24, 6.0),
-    (27.85, (7.5, -4.8, 2.3), HDS + Vector((0, 0, -0.1)), HDS, 24, 6.0),
-])
+    (26.9, (7.0, -3.9, 1.7), HDS + Vector((0, 0, -0.1)), HDS, 26, 6.0),     # still he fights on
+    (27.45, (6.35, -2.2, 0.95), FV + Vector((0, 0, 0.1)), FV, 24, 6.0),      # then we dive into his fire...
+    (27.85, (6.08, -1.18, 0.5), FV, FV, 22, 8.0),                            # ...the flames fill the frame: the seam to 1974
+]
+cam_keys(cam, E, whip_in(KC, T0, right_of((6.7, -3.1), HD) * 3.0))
+shake(E, 22.55, 22.95, 0.04, 1.0); shake(E, 26.7, 27.1, 0.05, 1.0); shake(E, T0, T1, 0.012, 4.0)
 finalize(cam, E, "Y", samples=8, res=(288, 512), exposure=0.45)
 finish("Y", [(S, "sold_Y")])

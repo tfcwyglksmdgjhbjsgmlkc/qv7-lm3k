@@ -28,13 +28,14 @@ perform(S, FR, FPS, SA, facing(SA, OA, R(30)), [
 hold(S, gun, FR, FPS, [(T0, "back", 0.3), (47.0, "hands", 0.6)])
 OF = Vector((1.35, 0.4, 1.62)); SO = Vector((2.45, 0.4, 1.55)); MID = (OF + SO) / 2
 cam, E = camera()
-cam_keys(cam, E, [
+cam_keys(cam, E, whip_in([
     (40.95, (1.75, -3.1, 1.45), MID + Vector((0, 0, -0.2)), MID, 24, 5.0),
     (43.6, (1.7, -2.5, 1.5), MID + Vector((-0.15, 0, -0.12)), OF, 25, 3.5),
     (46.6, (1.85, -2.5, 1.5), MID + Vector((0.0, 0, -0.15)), SO, 24, 4.0),
     (49.6, (1.9, -2.8, 1.5), MID + Vector((0.0, 0, -0.2)), MID, 22, 5.0),
     (END, (2.0, -9.0, 9.5), MID + Vector((0, 0, 0.5)), MID, 22, 14.0),
-])
+], T0, right_of((1.75, -3.1), (1.9, 0.4)) * -3.0))
+shake(E, 44.25, 44.6, 0.04, 1.0); shake(E, 47.0, 47.5, 0.04, 1.0); shake(E, T0, END, 0.012, 4.0)
 planned(51.3, END)
 finalize(cam, E, "C", samples=8, res=(288, 512), exposure=0.45)
 finish("C", [(O, "off_C"), (S, "sold_C")])

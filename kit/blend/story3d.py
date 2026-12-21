@@ -237,3 +237,52 @@ def finish(name, people, props_bake=()):
         os.makedirs(f"{CJ}/test/{name}", exist_ok=True)
         for tt in stills.split(","):
             sc.frame_set(F(float(tt))); sc.render.filepath = f"{CJ}/test/{name}/t{float(tt):05.2f}.png"; bpy.ops.render.render(write_still=True)
+
+ARMS["aim"] = reach(L=((0.55, -0.02, 0.47), (60, -4, 20, 20)), R=((0.2, -0.14, 0.45), (30, 20, 110, 40)))   # rifle at the shoulder, pointing ahead
+
+
+def muzzle_flash(gun, times, fps):
+    """a bright flash at the muzzle and a burst of light on each shot, two frames long"""
+    from lib import F
+    bpy.ops.mesh.primitive_cone_add(vertices=8, radius1=0.07, radius2=0.0, depth=0.28); o = bpy.context.active_object
+    o.name = gun.name + "_flashm"; o.data.materials.append(_glow(gun.name + "_glow", (1.0, 0.7, 0.25), 25.0)); o.parent = gun
+    o.location = (1.06, 0, 0.012); o.rotation_euler = (0, R(90), 0); o.visible_shadow = False
+    L = bpy.data.lights.new(gun.name + "_flashl", "POINT"); L.color = (1.0, 0.7, 0.35); L.shadow_soft_size = 0.05
+    lo = bpy.data.objects.new(gun.name + "_flashl", L); bpy.context.scene.collection.objects.link(lo); lo.parent = gun; lo.location = (1.0, 0, 0.05)
+    on = set()
+    for t in times: on |= {F(t), F(t) + 1}
+    sc = bpy.context.scene
+    for f in range(sc.frame_start, sc.frame_end + 1):
+        k = f in on; o.scale = (1, 1, 1) if k else (1e-4, 1e-4, 1e-4); o.keyframe_insert("scale", frame=f)
+        L.energy = (900 if f in {F(t) for t in times} else 350) if k else 0.0; L.keyframe_insert("energy", frame=f)
+    for fc in list(o.animation_data.action.fcurves) + list(L.animation_data.action.fcurves):
+        for kp in fc.keyframe_points: kp.interpolation = "CONSTANT"
+
+
+def _glow(name, col, strength):
+    m = bpy.data.materials.new(name); m.use_nodes = True; n = m.node_tree.nodes; l = m.node_tree.links
+    for x in list(n): n.remove(x)
+    e = n.new("ShaderNodeEmission"); e.inputs[0].default_value = (*col, 1); e.inputs[1].default_value = strength
+    out = n.new("ShaderNodeOutputMaterial"); l.new(e.outputs[0], out.inputs[0]); return m
+
+
+# ---------------------------------------------------------------- one continuous take: scenes join inside fast camera whips
+def whip_out(K, t1, vec, d=0.3):
+    """the scene's last key holds until t1-d, then the camera whips: aim moves by vec at the seam and keeps going after it"""
+    last = K[-1]; base = (t1 - d, *last[1:])
+    t, cp, ap, fp, *rest = last
+    vec = Vector(vec)
+    K[-1] = base
+    K.append((t1, cp, ap + vec, fp, *rest)); K.append((t1 + d, cp, ap + vec * 2, fp, *rest))
+    return K
+
+
+def whip_in(K, t0, vec, d=0.3):
+    """the scene starts mid-whip: aim arrives from -vec, still moving the same way, and settles on the first key by t0+d"""
+    first = K[0]; t, cp, ap, fp, *rest = first; vec = Vector(vec)
+    K[0] = (t0 + d, *first[1:])
+    return [(t0 - d, cp, ap - vec * 2, fp, *rest), (t0, cp, ap - vec, fp, *rest)] + K
+
+
+def right_of(cam_pos, aim):
+    f = Vector((aim[0] - cam_pos[0], aim[1] - cam_pos[1])).normalized(); return Vector((f.y, -f.x, 0))

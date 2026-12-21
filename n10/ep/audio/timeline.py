@@ -8,8 +8,7 @@ SCENES = [('K', 0.0, 6.7), ('F', 6.7, 14.0), ('L', 14.0, 19.45), ('Y', 19.45, 27
 SEG = seg(SCENES)
 HL = r'1945|TWENTY-NINE|NEVER SURRENDER|COME BACK|THE WAR IS OVER|TRICK|FAKE|ALONE|FIGHTS ON|1974|PANDA|ABOMINABLE SNOWMAN|FIRST|COMMANDER|BOOKSELLER|RELIEVED|STILL LOADED'
 FILM = None
-DARK = [(6.45, 6.7, 0.25, 0.0), (6.7, 6.95, 0.0, 0.25), (13.75, 14.0, 0.25, 0.0), (14.0, 14.25, 0.0, 0.25), (19.2, 19.45, 0.25, 0.0), (19.45, 19.7, 0.0, 0.25),
-        (27.6, 27.85, 0.25, 0.0), (27.85, 28.15, 0.0, 0.3), (40.7, 40.95, 0.25, 0.0), (40.95, 41.2, 0.0, 0.25), (END - 0.45, END + 1, 0.45, 0.0)]
+DARK = [(END - 0.45, END + 1, 0.45, 0.0)]          # one continuous take: no dips to black between scenes, only the fade at the end
 WHITE = []
 TITLE = (SPOKEN + 0.25, END)
 TITLE_LINES = [('THE WAR ENDED IN 1945', 58, 0.40, (255, 214, 90)), ('HE FOUGHT UNTIL 1974', 58, 0.455, (255, 255, 255)), ('A TRUE STORY', 46, 0.53, (230, 230, 230))]

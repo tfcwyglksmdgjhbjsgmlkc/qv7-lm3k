@@ -44,12 +44,17 @@ perform(S, FS, FPS, tuple(SB), y_end, [
 hold(S, gun, FR, FPS, [(T0, "hands", 0.3)])
 BP = Vector((-1.6, -0.25, 1.2)); SH = Vector((-0.35, -0.75, 1.6)); MID = (BP + SH) / 2
 cam, E = camera()
-cam_keys(cam, E, [
-    (27.85, (-1.3, -3.3, 1.25), BP + Vector((0, 0, -0.15)), BP, 28, 4.0),
+FV = Vector(FIRE)
+KC = [
+    (27.85, (FV.x + 0.03, FV.y - 0.18, 0.5), FV, FV, 22, 8.0),                # out of the flames of another fire, years later...
+    (28.6, (-1.5, -2.6, 1.0), BP + Vector((-0.3, 0, -0.2)), BP, 26, 5.0),    # ...pulling back to the backpacker
+    (30.0, (-1.3, -3.3, 1.25), BP + Vector((0, 0, -0.15)), BP, 28, 4.0),
     (33.0, (-1.2, -2.9, 1.22), BP + Vector((0, 0, -0.1)), BP, 31, 3.5),
     (35.4, (-0.7, -3.4, 1.35), MID + Vector((0.2, 0, -0.2)), BP, 24, 5.0),
     (37.4, (-0.85, -3.0, 1.4), MID + Vector((0, 0, -0.15)), MID, 26, 4.5),
     (40.95, (-0.8, -2.8, 1.45), SH + Vector((-0.2, 0, -0.15)), SH, 28, 4.0),
-])
+]
+cam_keys(cam, E, whip_out(KC, T1, right_of((-0.8, -2.8), SH) * -3.0))
+shake(E, 35.55, 36.1, 0.07, 1.0); shake(E, T0, T1, 0.012, 4.0)
 finalize(cam, E, "N", samples=8, res=(288, 512), exposure=1.0)
 finish("N", [(B, "pack_N"), (S, "sold_N")])
