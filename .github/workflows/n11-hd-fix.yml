@@ -1,0 +1,155 @@
+name: n11 HD fix render and release
+
+# Re-renders only the frames that changed since the "n11 full HD render and release" run (the camera moves at 23.2-30.2 s and
+# 41.5-48.4 s, 419 frames) and takes every other frame from that run's saved frames, then mixes, checks and releases the
+# whole video again under a new tag. Needs the frames of that run, which GitHub keeps for 3 days (until Dec 25, 10:58 UTC);
+# after that, run "n11 full HD render and release" with a new tag instead.
+# Runs only when you press "Run workflow" in the Actions tab.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish (an existing release with this tag gets its files replaced)
+        default: n11-v2
+      from_run:
+        description: Run ID of the finished full HD run whose frames are reused
+        default: '51035599146'
+      samples:
+        description: Render samples per pixel (keep the same as the full run)
+        default: '8'
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: n11-hd
+  cancel-in-progress: false
+
+env:
+  FPS: '30'
+  CARD_SIZE: '1400'
+  CHUNKS: '14'
+  RANGES: '697-907,1246-1453'
+  PY_DEPS: numpy soundfile pillow
+
+jobs:
+  scene:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - name: Work folder
+        run: echo "CJ=$RUNNER_TEMP/cj" >> $GITHUB_ENV
+      - name: Check that the earlier frames are still there
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          n=$(gh api "repos/${{ github.repository }}/actions/runs/${{ inputs.from_run }}/artifacts?per_page=100" --jq '[.artifacts[] | select(.name|startswith("frames-")) | select(.expired|not)] | length')
+          echo "$n frame sets from run ${{ inputs.from_run }}"
+          [ "$n" -ge 59 ] || { echo "The earlier frames have expired or are missing: run 'n11 full HD render and release' instead."; exit 1; }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Install Blender (bpy) and libraries
+        run: |
+          bash n11/ci/apt.sh libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          pip install -q bpy==4.2.0 $PY_DEPS
+      - name: Set up the work folder
+        run: bash n11/ci/setup.sh
+      - name: Install the drawing tools
+        run: cd $CJ/char && npm ci --no-audit --no-fund
+      - name: Lip-sync, heads and scenes
+        run: bash n11/ci/scene.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scene
+          retention-days: 3
+          compression-level: 0
+          path: |
+            ${{ env.CJ }}/char/frames
+            ${{ env.CJ }}/blend/*.blend
+
+  render:
+    needs: scene
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Work folder
+        run: echo "CJ=$RUNNER_TEMP/cj" >> $GITHUB_ENV
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Install Blender (bpy) and libraries
+        run: |
+          bash n11/ci/apt.sh libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          pip install -q bpy==4.2.0 $PY_DEPS
+      - run: bash n11/ci/setup.sh
+      - uses: actions/download-artifact@v4
+        with: { name: scene, path: '${{ env.CJ }}' }
+      - name: Render the changed frames in full HD
+        env: { RW: '1080', RH: '1920', SPP: '${{ inputs.samples }}' }
+        run: bash n11/ci/render_list.sh ${{ matrix.chunk }} $CHUNKS $RANGES
+      - uses: actions/upload-artifact@v4
+        with:
+          name: patch-${{ matrix.chunk }}
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: ignore
+          path: ${{ env.CJ }}/render
+
+  finish:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Work folder
+        run: echo "CJ=$RUNNER_TEMP/cj" >> $GITHUB_ENV
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Install tools
+        run: |
+          bash n11/ci/apt.sh ffmpeg
+          pip install -q $PY_DEPS
+      - run: bash n11/ci/setup.sh
+      - name: Frames of the earlier run
+        uses: actions/download-artifact@v4
+        with: { pattern: 'frames-*', path: '${{ env.CJ }}/render', merge-multiple: true, run-id: '${{ inputs.from_run }}', github-token: '${{ github.token }}' }
+      - name: Changed frames of this run
+        uses: actions/download-artifact@v4
+        with: { pattern: 'patch-*', path: '${{ runner.temp }}/patch', merge-multiple: true }
+      - name: Put the changed frames in place
+        run: |
+          n=$(find $RUNNER_TEMP/patch -name 'f_*.png' | wc -l); echo "$n changed frames"; [ $n -ge 419 ] || { echo "changed frames missing"; exit 1; }
+          cp -rf $RUNNER_TEMP/patch/. $CJ/render/
+      - name: Mix, captions, MP4s, glitch check and phone copies
+        env: { OW: '1080', OH: '1920', FONT: '${{ github.workspace }}/n11/fonts/Inter-ExtraBold.otf' }
+        run: bash n11/ci/finish.sh $RUNNER_TEMP/out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video
+          retention-days: 7
+          path: ${{ runner.temp }}/out/*
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          {
+            echo "n11: 1080x1920, 30 fps, voices and sound effects only (no music). Build ${{ github.run_number }}, ${{ inputs.samples }} samples."
+            echo "Camera fixed at 23.2-30.2 s and 41.5-48.4 s; the other frames are from run ${{ inputs.from_run }}."
+            echo; echo "Files: with captions, without captions, 720x1280 phone copies of both, and a contact sheet."
+            echo; echo "## Loudness"; echo '```'; cat /tmp/loud.txt; echo '```'
+            echo; echo "## Glitch check"; echo '```'; cat /tmp/glitch.txt; echo '```'
+          } > /tmp/notes.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" $RUNNER_TEMP/out/* --clobber
+          else
+            gh release create "$TAG" $RUNNER_TEMP/out/* --title "n11 v2" --notes-file /tmp/notes.md --target "$GITHUB_SHA"
+          fi
+          gh release view "$TAG" --json url --jq .url
