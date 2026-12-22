@@ -1,4 +1,4 @@
-# episode mix: Cartesia voices at their timeline slots + synthesized sound effects only (no music; lal adds music).
+# episode mix: Cartesia voices at their timeline slots + synthesized sound effects only (no music).
 # Writes mix.wav and words.json (word start times for the captions).
 import os; os.environ["DUR"] = "68.2"
 import numpy as np, soundfile as sf, json
