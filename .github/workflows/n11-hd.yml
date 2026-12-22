@@ -1,0 +1,136 @@
+name: n11 full HD render and release
+
+# Makes n11 in full HD (1080x1920, 30 fps, 68.2 s, 2047 frames) and publishes it as a release.
+# The Cartesia voices are already in the repo (n11/voice/mp3, trimmed copies in n11/vo), so this needs no keys.
+#   1. scene   - lip-sync, head angles, every drawn head, the three Blender scenes with baked cloth
+#   2. render  - renders the 2047 frames in 60 parallel jobs (GitHub runs up to 20 at once and queues the rest)
+#   3. finish  - voices + sound effects mix (no music) at -14 LUFS, captions, MP4s, frame-by-frame glitch check, phone copies, release
+# Runs only when you press "Run workflow" in the Actions tab.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish (an existing release with this tag gets its files replaced)
+        default: n11-v1
+      samples:
+        description: Render samples per pixel (higher is cleaner and slower)
+        default: '8'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: n11-hd
+  cancel-in-progress: false
+
+env:
+  FPS: '30'
+  CHUNKS: '60'
+  CARD_SIZE: '1400'
+  PY_DEPS: numpy soundfile pillow
+
+jobs:
+  scene:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - name: Work folder
+        run: echo "CJ=$RUNNER_TEMP/cj" >> $GITHUB_ENV
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Install Blender (bpy) and libraries
+        run: |
+          bash n11/ci/apt.sh libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          pip install -q bpy==4.2.0 $PY_DEPS
+      - name: Set up the work folder
+        run: bash n11/ci/setup.sh
+      - name: Install the drawing tools
+        run: cd $CJ/char && npm ci --no-audit --no-fund
+      - name: Lip-sync, heads and scenes
+        run: bash n11/ci/scene.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scene
+          retention-days: 3
+          compression-level: 0
+          path: |
+            ${{ env.CJ }}/char/frames
+            ${{ env.CJ }}/blend/*.blend
+
+  render:
+    needs: scene
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Work folder
+        run: echo "CJ=$RUNNER_TEMP/cj" >> $GITHUB_ENV
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Install Blender (bpy) and libraries
+        run: |
+          bash n11/ci/apt.sh libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 libegl1
+          pip install -q bpy==4.2.0 $PY_DEPS
+      - run: bash n11/ci/setup.sh
+      - uses: actions/download-artifact@v4
+        with: { name: scene, path: '${{ env.CJ }}' }
+      - name: Render full HD frames
+        env: { RW: '1080', RH: '1920', SPP: '${{ inputs.samples }}' }
+        run: bash n11/ci/render.sh ${{ matrix.chunk }} $CHUNKS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.chunk }}
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: ignore
+          path: ${{ env.CJ }}/render
+
+  finish:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Work folder
+        run: echo "CJ=$RUNNER_TEMP/cj" >> $GITHUB_ENV
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Install tools
+        run: |
+          bash n11/ci/apt.sh ffmpeg
+          pip install -q $PY_DEPS
+      - run: bash n11/ci/setup.sh
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'frames-*', path: '${{ env.CJ }}/render', merge-multiple: true }
+      - name: Mix, captions, MP4s, glitch check and phone copies
+        env: { OW: '1080', OH: '1920', FONT: '${{ github.workspace }}/n11/fonts/Inter-ExtraBold.otf' }
+        run: bash n11/ci/finish.sh $RUNNER_TEMP/out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video
+          retention-days: 7
+          path: ${{ runner.temp }}/out/*
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          {
+            echo "n11: 1080x1920, 30 fps, voices and sound effects only (no music). Build ${{ github.run_number }}, ${{ inputs.samples }} samples."
+            echo; echo "Files: with captions, without captions, 720x1280 phone copies of both, and a contact sheet."
+            echo; echo "## Loudness"; echo '```'; cat /tmp/loud.txt; echo '```'
+            echo; echo "## Glitch check"; echo '```'; cat /tmp/glitch.txt; echo '```'
+          } > /tmp/notes.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" $RUNNER_TEMP/out/* --clobber
+          else
+            gh release create "$TAG" $RUNNER_TEMP/out/* --title "n11" --notes-file /tmp/notes.md --target "$GITHUB_SHA"
+          fi
+          gh release view "$TAG" --json url --jq .url
