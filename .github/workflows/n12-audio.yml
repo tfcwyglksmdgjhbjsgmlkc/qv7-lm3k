@@ -1,0 +1,67 @@
+name: n12 audio
+
+# Run by hand only (Actions tab > this workflow > Run workflow). Never runs on push.
+# One run makes all the audio: every voice line with the CARTESIA_API_KEY secret, their places on the clock,
+# word times for captions and lips, and the original score (played by n12/audio/music.py, no samples).
+# Everything is committed to n12/voice/mp3 and n12/audio.
+on:
+  workflow_dispatch:
+    inputs:
+      lines:
+        description: 'Only remake these line ids (space separated). Leave empty to make every line.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: n12-audio
+  cancel-in-progress: false
+
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Install tools
+        run: |
+          bash n12/ci/apt.sh ffmpeg
+          for i in 1 2 3; do pip install -q numpy scipy && break; sleep 10; done
+          python3 -c "import numpy, scipy"
+          pip install -q faster-whisper || echo "no listening model, word times will be spread evenly"
+      - name: Voices
+        env:
+          CARTESIA_API_KEY: ${{ secrets.CARTESIA_API_KEY }}
+          ONLY: ${{ github.event.inputs.lines }}
+        run: |
+          set -o pipefail
+          python3 n12/voice/cartesia.py n12/voice/mp3 $ONLY | tee log.txt
+      - name: Timing, words and music
+        run: |
+          set -o pipefail
+          python3 n12/audio/timeline.py | tee -a log.txt
+          python3 n12/audio/words.py | tee -a log.txt
+          python3 n12/audio/music.py music.wav | tee -a log.txt
+          ffmpeg -v error -y -i music.wav -c:a libmp3lame -b:a 256k n12/audio/music.mp3
+          rm -f n12/audio/voice.wav
+          { echo '### Audio'; echo '```'; cat log.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep a copy as a download
+        uses: actions/upload-artifact@v4
+        with:
+          name: n12-audio
+          path: |
+            n12/voice/mp3/
+            n12/audio/music.mp3
+      - name: Commit the audio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add n12/voice/mp3 n12/audio/T.json n12/audio/words.json n12/audio/cues.json n12/audio/music.mp3
+          git diff --cached --quiet && { echo "Nothing new to commit."; exit 0; }
+          git commit -m "Add audio"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
+          exit 1

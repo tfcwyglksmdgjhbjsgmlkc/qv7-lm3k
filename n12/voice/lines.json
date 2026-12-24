@@ -1,0 +1,217 @@
+{
+ "title": "n12",
+ "model_id": "sonic-3.6",
+ "language": "en",
+ "how_it_works": "The n12 audio workflow makes one MP3 per line with Cartesia into n12/voice/mp3, then the timing and the music. An empty voice_id means: search the Cartesia library with 'search' and 'gender' and take the first voice no other character uses.",
+ "characters": {
+  "host": {
+   "voice_id": "",
+   "name": "Leo",
+   "search": "Leo",
+   "gender": "masculine",
+   "spk": "nar",
+   "kokoro": "am_michael",
+   "speed": 1.25,
+   "note": "fast, joking storyteller"
+  },
+  "fred": {
+   "voice_id": "",
+   "search": "friendly young man",
+   "gender": "masculine",
+   "spk": "fred",
+   "kokoro": "am_puck",
+   "speed": 1.05,
+   "note": "cheerful cheat, always pleased with himself"
+  },
+  "org": {
+   "voice_id": "",
+   "search": "british",
+   "gender": "masculine",
+   "spk": "org",
+   "kokoro": "bm_george",
+   "speed": 1.05,
+   "note": "pompous official"
+  },
+  "coach": {
+   "voice_id": "",
+   "search": "gruff",
+   "gender": "masculine",
+   "spk": "coach",
+   "kokoro": "am_fenrir",
+   "speed": 1.1,
+   "note": "loud trainer"
+  },
+  "fan": {
+   "voice_id": "",
+   "search": "energetic",
+   "gender": "feminine",
+   "spk": "fan",
+   "kokoro": "af_bella",
+   "speed": 1.1,
+   "note": "woman in the crowd, shouting"
+  }
+ },
+ "lines": [
+  {
+   "part": 1,
+   "id": "a01",
+   "character": "host",
+   "emotion": "anticipation",
+   "text": "This man finished the Olympic marathon first... by taking a car!"
+  },
+  {
+   "part": 1,
+   "id": "a02",
+   "character": "fred",
+   "emotion": "excited",
+   "text": "See you at the finish, boys!"
+  },
+  {
+   "part": 1,
+   "id": "a03",
+   "character": "host",
+   "emotion": "neutral",
+   "text": "It's nineteen-oh-four, it's ninety degrees, and the whole race has one water stop."
+  },
+  {
+   "part": 1,
+   "id": "a04",
+   "character": "org",
+   "emotion": "proud",
+   "text": "On purpose! I want to see what thirst does to people."
+  },
+  {
+   "part": 1,
+   "id": "a05",
+   "character": "host",
+   "emotion": "neutral",
+   "text": "Nine miles in, Fred's legs give up."
+  },
+  {
+   "part": 1,
+   "id": "a06",
+   "character": "fred",
+   "emotion": "tired",
+   "text": "Nope. I'm done!"
+  },
+  {
+   "part": 1,
+   "id": "a07",
+   "character": "host",
+   "emotion": "excited",
+   "text": "So he hops in a car, and waves at every runner he passes."
+  },
+  {
+   "part": 1,
+   "id": "a08",
+   "character": "fred",
+   "emotion": "happy",
+   "text": "Keep it up! Looking good!"
+  },
+  {
+   "part": 1,
+   "id": "a09",
+   "character": "host",
+   "emotion": "anticipation",
+   "text": "The honest runners have it worse. One gets chased off course by a wild dog."
+  },
+  {
+   "part": 1,
+   "id": "a10",
+   "character": "host",
+   "emotion": "neutral",
+   "text": "One eats rotten apples, takes a nap... and still comes fourth!"
+  },
+  {
+   "part": 1,
+   "id": "a11",
+   "character": "host",
+   "emotion": "surprised",
+   "text": "And the leader can barely stand, so his own team feeds him rat poison."
+  },
+  {
+   "part": 1,
+   "id": "a12",
+   "character": "coach",
+   "emotion": "excited",
+   "text": "Open wide, champ!"
+  },
+  {
+   "part": 1,
+   "id": "a13",
+   "character": "host",
+   "emotion": "neutral",
+   "text": "They think it'll wake him up."
+  },
+  {
+   "part": 1,
+   "id": "a14",
+   "character": "host",
+   "emotion": "anticipation",
+   "text": "Then, Fred's car breaks down."
+  },
+  {
+   "part": 1,
+   "id": "a15",
+   "character": "host",
+   "emotion": "excited",
+   "text": "So he hops out, jogs into the stadium, and breaks the tape!"
+  },
+  {
+   "part": 1,
+   "id": "a16",
+   "character": "host",
+   "emotion": "excited",
+   "text": "The president's daughter puts a wreath on his head."
+  },
+  {
+   "part": 1,
+   "id": "a17",
+   "character": "host",
+   "emotion": "anticipation",
+   "text": "And right before the gold medal..."
+  },
+  {
+   "part": 1,
+   "id": "a18",
+   "character": "fan",
+   "emotion": "angry",
+   "text": "Hey! That man came in a car!"
+  },
+  {
+   "part": 1,
+   "id": "a19",
+   "character": "fred",
+   "emotion": "nervous",
+   "text": "It was... a joke?"
+  },
+  {
+   "part": 1,
+   "id": "a20",
+   "character": "host",
+   "emotion": "neutral",
+   "text": "Nobody laughs. They ban him for life."
+  },
+  {
+   "part": 1,
+   "id": "a21",
+   "character": "host",
+   "emotion": "surprised",
+   "text": "The real winner? Carried over the line by his trainers, feet still running in the air."
+  },
+  {
+   "part": 1,
+   "id": "a22",
+   "character": "host",
+   "emotion": "neutral",
+   "text": "But Fred says sorry, gets forgiven, and the very next year, wins the Boston Marathon."
+  },
+  {
+   "part": 1,
+   "id": "a23",
+   "character": "host",
+   "emotion": "proud",
+   "text": "This time... on foot."
+  }
+ ]
+}
