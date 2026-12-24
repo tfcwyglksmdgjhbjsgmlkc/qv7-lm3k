@@ -88,7 +88,7 @@ def rag(t0, t1, bpm, lead=(piano,), g=1., drums=1., banjo=0., up=0, last=None):
 
 # ---- the film, section by section ----
 s = lambda i: L[i]['s']; e = lambda i: L[i]['e']
-cue = dict(heat=s('a03') - .45, legs=s('a05') - .2, car=s('a07') - .25, dog=s('a09') - .2, nap=s('a10') - .1, sneak=s('a11') - .2, car2=s('a14') - .2, bang=e('a14') + .04, run=s('a15') - .15,
+cue = dict(heat=s('a03') - .45, legs=s('a05') - .2, car=s('a07') - .25, dog=s('a09') - .2, nap=s('a10') - .1, sneak=s('a11') - .2, car2=s('a14') - .2, bang=e('a14') - .30, run=s('a15') - .15,
            shame=s('a18') - .05, ban=s('a20') - .2, carry=s('a21') - .2, fly=s('a22') - .25, foot=s('a23') + .55)
 put(cymbal(1.2), 0, .5, .3); rag(0, cue['heat'], 126, (piano, reed), banjo=1)                 # hook
 
