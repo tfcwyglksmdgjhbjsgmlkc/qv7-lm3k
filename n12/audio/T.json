@@ -1,0 +1,189 @@
+{
+ "end": 74.56,
+ "lines": [
+  {
+   "id": "a01",
+   "who": "host",
+   "s": 0.12,
+   "e": 4.466,
+   "src0": 0.157,
+   "text": "This man finished the Olympic marathon first... by taking a car!"
+  },
+  {
+   "id": "a02",
+   "who": "fred",
+   "s": 4.586,
+   "e": 5.857,
+   "src0": 0.163,
+   "text": "See you at the finish, boys!"
+  },
+  {
+   "id": "a03",
+   "who": "host",
+   "s": 6.457,
+   "e": 11.461,
+   "src0": 0.117,
+   "text": "It's nineteen-oh-four, it's ninety degrees, and the whole race has one water stop."
+  },
+  {
+   "id": "a04",
+   "who": "org",
+   "s": 11.561,
+   "e": 14.573,
+   "src0": 0.177,
+   "text": "On purpose! I want to see what thirst does to people."
+  },
+  {
+   "id": "a05",
+   "who": "host",
+   "s": 15.023,
+   "e": 17.508,
+   "src0": 0.141,
+   "text": "Nine miles in, Fred's legs give up."
+  },
+  {
+   "id": "a06",
+   "who": "fred",
+   "s": 17.608,
+   "e": 18.918,
+   "src0": 0.157,
+   "text": "Nope. I'm done!"
+  },
+  {
+   "id": "a07",
+   "who": "host",
+   "s": 19.318,
+   "e": 22.879,
+   "src0": 0.171,
+   "text": "So he hops in a car, and waves at every runner he passes."
+  },
+  {
+   "id": "a08",
+   "who": "fred",
+   "s": 22.999,
+   "e": 24.433,
+   "src0": 0.129,
+   "text": "Keep it up! Looking good!"
+  },
+  {
+   "id": "a09",
+   "who": "host",
+   "s": 24.833,
+   "e": 28.876,
+   "src0": 0.106,
+   "text": "The honest runners have it worse. One gets chased off course by a wild dog."
+  },
+  {
+   "id": "a10",
+   "who": "host",
+   "s": 29.326,
+   "e": 33.52,
+   "src0": 0.237,
+   "text": "One eats rotten apples, takes a nap... and still comes fourth!"
+  },
+  {
+   "id": "a11",
+   "who": "host",
+   "s": 33.97,
+   "e": 38.139,
+   "src0": 0.105,
+   "text": "And the leader can barely stand, so his own team feeds him rat poison."
+  },
+  {
+   "id": "a12",
+   "who": "coach",
+   "s": 38.259,
+   "e": 39.582,
+   "src0": 0.175,
+   "text": "Open wide, champ!"
+  },
+  {
+   "id": "a13",
+   "who": "host",
+   "s": 39.762,
+   "e": 41.035,
+   "src0": 0.127,
+   "text": "They think it'll wake him up."
+  },
+  {
+   "id": "a14",
+   "who": "host",
+   "s": 41.385,
+   "e": 43.279,
+   "src0": 0.151,
+   "text": "Then, Fred's car breaks down."
+  },
+  {
+   "id": "a15",
+   "who": "host",
+   "s": 43.979,
+   "e": 47.452,
+   "src0": 0.196,
+   "text": "So he hops out, jogs into the stadium, and breaks the tape!"
+  },
+  {
+   "id": "a16",
+   "who": "host",
+   "s": 48.002,
+   "e": 50.469,
+   "src0": 0.144,
+   "text": "The president's daughter puts a wreath on his head."
+  },
+  {
+   "id": "a17",
+   "who": "host",
+   "s": 50.719,
+   "e": 52.447,
+   "src0": 0.121,
+   "text": "And right before the gold medal..."
+  },
+  {
+   "id": "a18",
+   "who": "fan",
+   "s": 52.567,
+   "e": 54.438,
+   "src0": 0.063,
+   "text": "Hey! That man came in a car!"
+  },
+  {
+   "id": "a19",
+   "who": "fred",
+   "s": 54.888,
+   "e": 57.349,
+   "src0": 0.115,
+   "text": "It was... a joke?"
+  },
+  {
+   "id": "a20",
+   "who": "host",
+   "s": 57.699,
+   "e": 60.124,
+   "src0": 0.142,
+   "text": "Nobody laughs. They ban him for life."
+  },
+  {
+   "id": "a21",
+   "who": "host",
+   "s": 60.524,
+   "e": 64.986,
+   "src0": 0.154,
+   "text": "The real winner? Carried over the line by his trainers, feet still running in the air."
+  },
+  {
+   "id": "a22",
+   "who": "host",
+   "s": 65.536,
+   "e": 71.009,
+   "src0": 0.171,
+   "text": "But Fred says sorry, gets forgiven, and the very next year, wins the Boston Marathon."
+  },
+  {
+   "id": "a23",
+   "who": "host",
+   "s": 71.159,
+   "e": 72.863,
+   "src0": 0.114,
+   "text": "This time... on foot."
+  }
+ ]
+}

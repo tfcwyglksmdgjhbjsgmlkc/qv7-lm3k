@@ -1,0 +1,22 @@
+{
+ "host": {
+  "id": "0834f3df-e650-4766-a20c-5a93a43aa6e3",
+  "name": "Leo"
+ },
+ "fred": {
+  "id": "86e30c1d-714b-4074-a1f2-1cb6b552fb49",
+  "name": "Carson"
+ },
+ "org": {
+  "id": "ef191366-f52f-447a-a398-ed8c0f2943a1",
+  "name": "Archie"
+ },
+ "coach": {
+  "id": "47c38ca4-5f35-497b-b1a3-415245fb35e1",
+  "name": "Daniel"
+ },
+ "fan": {
+  "id": "5f21130c-c643-4e44-8d24-e0a63f32e4e2",
+  "name": "Linnea"
+ }
+}
