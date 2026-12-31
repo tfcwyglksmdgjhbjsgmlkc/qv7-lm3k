@@ -1,0 +1,68 @@
+name: q2
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "list or make"
+        required: true
+        default: "list"
+      data:
+        description: "data"
+        required: false
+        default: ""
+permissions: {}
+jobs:
+  q2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Run
+        shell: python
+        env:
+          KEY: ${{ secrets.CARTESIA_API_KEY }}
+        run: |
+          import os, sys, json, base64, time, wave, urllib.request, urllib.parse, urllib.error
+          key = os.environ.get('KEY', '')
+          if not key: sys.exit('no key')
+          inp = json.load(open(os.environ['GITHUB_EVENT_PATH']))['inputs']   # read from the event file, so nothing is printed in the log
+          os.makedirs('out', exist_ok=True)
+          H = {'Authorization': 'Bearer ' + key, 'Cartesia-Version': '2026-03-01', 'Content-Type': 'application/json', 'User-Agent': 'q2'}
+          B = 'https://api.cartesia.ai'
+          def call(req):
+              for k in range(4):
+                  try: return urllib.request.urlopen(req, timeout=180)
+                  except urllib.error.HTTPError as e:
+                      msg = e.read()[:300]
+                      if e.code in (429, 500, 502, 503) and k < 3: time.sleep(3 * (k + 1)); continue
+                      sys.exit(f'http {e.code} {msg}')
+          if inp['mode'] == 'list':
+              v, cur = [], None
+              while True:
+                  q = {'limit': 100, 'language': 'en'}
+                  if cur: q['starting_after'] = cur
+                  d = json.load(call(urllib.request.Request(B + '/voices?' + urllib.parse.urlencode(q), headers=H)))
+                  v += d['data']
+                  if not d.get('has_more') or len(v) > 1500: break
+                  cur = d.get('next_page') or d['data'][-1]['id']
+              json.dump(v, open('out/list.json', 'w')); print(len(v))
+          else:
+              n = 0
+              for it in json.loads(inp['data']):
+                  g = {k: it[k] for k in ('speed', 'volume', 'emotion') if k in it}
+                  body = {'model_id': it.get('model', 'sonic-3.5'), 'transcript': it['text'], 'voice': {'mode': 'id', 'id': it['voice']}, 'language': 'en',
+                          'output_format': {'container': 'raw', 'encoding': 'pcm_s16le', 'sample_rate': 44100}, 'add_timestamps': True}
+                  if g: body['generation_config'] = g
+                  pcm, W = b'', []
+                  for line in call(urllib.request.Request(B + '/tts/sse', data=json.dumps(body).encode(), headers=H)):
+                      if not line.startswith(b'data:'): continue
+                      d = json.loads(line[5:])
+                      if d['type'] == 'chunk': pcm += base64.b64decode(d['data'])
+                      elif d['type'] == 'timestamps': w = d['word_timestamps']; W += list(zip(w['words'], w['start'], w['end']))
+                      elif d['type'] == 'error': sys.exit('error event ' + json.dumps(d)[:300])
+                  f = wave.open(f"out/{it['id']}.wav", 'wb'); f.setnchannels(1); f.setsampwidth(2); f.setframerate(44100); f.writeframes(pcm); f.close()
+                  json.dump(W, open(f"out/{it['id']}.json", 'w')); n += 1; print(n, round(len(pcm) / 88200, 2))
+      - uses: actions/upload-artifact@v4
+        with:
+          name: q2
+          path: out
+          retention-days: 1
