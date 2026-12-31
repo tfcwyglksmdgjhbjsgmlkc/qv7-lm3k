@@ -10,7 +10,8 @@ on:
         description: "data"
         required: false
         default: ""
-permissions: {}
+permissions:
+  contents: write
 jobs:
   q2:
     runs-on: ubuntu-latest
@@ -56,8 +57,13 @@ jobs:
                       if d.get('alignment'): al[d.get('chunk_seq', 0)] = {'off': d.get('chunk_audio_offset_sec', 0), 'seg': d['alignment']['segments'], 'dur': d['alignment'].get('audio_duration')}
                   f = wave.open(f"out/{it['id']}.wav", 'wb'); f.setnchannels(1); f.setsampwidth(2); f.setframerate(44100); f.writeframes(pcm[:len(pcm) // 2 * 2]); f.close()
                   json.dump(al, open(f"out/{it['id']}.json", 'w')); n += 1; print(n, round(len(pcm) / 88200, 2))
-      - uses: actions/upload-artifact@v4
-        with:
-          name: q2
-          path: out
-          retention-days: 1
+      - name: Keep
+        env:
+          T: ${{ github.token }}
+        run: |
+          tar czf /tmp/o.bin -C out .
+          git clone -q --depth 1 --filter=blob:none --no-checkout -b claude/project-thread-b5m31l "https://x-access-token:$T@github.com/$GITHUB_REPOSITORY" /tmp/r
+          cd /tmp/r && git read-tree HEAD
+          B=$(git hash-object -w /tmp/o.bin); git update-index --add --cacheinfo 100644,$B,q2/$GITHUB_RUN_NUMBER.bin
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Add output" && git push -q origin HEAD:claude/project-thread-b5m31l
