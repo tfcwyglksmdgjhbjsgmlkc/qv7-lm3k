@@ -19,6 +19,7 @@ jobs:
     steps:
       - name: Run
         shell: python
+        timeout-minutes: 20
         env:
           KEY: ${{ secrets.FISH_AUDIO_API_KEY || secrets.FISH_API_KEY }}
         run: |
@@ -31,7 +32,7 @@ jobs:
           B = 'https://api.fish.audio'
           def call(path, body=None, head={}, soft=False):
               for k in range(5):
-                  try: return urllib.request.urlopen(urllib.request.Request(B + path, data=json.dumps(body).encode() if body else None, headers={**H, **head}), timeout=240)
+                  try: return urllib.request.urlopen(urllib.request.Request(B + path, data=json.dumps(body).encode() if body else None, headers={**H, **head}), timeout=90)
                   except urllib.error.HTTPError as e:
                       msg = e.read()[:300]
                       if e.code in (429, 500, 502, 503) and k < 4: time.sleep(6 * (k + 1)); continue
@@ -45,19 +46,33 @@ jobs:
                   r = call('/model?' + urllib.parse.urlencode({'page_size': 25, 'page_number': 1, 'sort_by': 'task_count', **q}), soft=True); out['q'][json.dumps(q)] = json.load(r) if r else None
               json.dump(out, open('out/list.json', 'w')); print('ok')
           else:
-              n = 0
-              for it in json.loads(inp['data']):
-                  body = {'text': it['text'], 'reference_id': it['voice'], 'format': 'pcm', 'sample_rate': 44100, 'latency': 'normal', 'language': 'en', 'temperature': it.get('temp', .7), 'top_p': it.get('top_p', .7)}
-                  pcm, al = b'', {}
-                  for line in call('/v1/tts/stream/with-timestamp', body, {'model': 's3-pro-free'}):
-                      if not line.startswith(b'data:'): continue
-                      try: d = json.loads(line[5:])
-                      except ValueError: continue
-                      if d.get('audio_base64'): pcm += base64.b64decode(d['audio_base64'])
-                      if d.get('alignment'): al[d.get('chunk_seq', 0)] = {'off': d.get('chunk_audio_offset_sec', 0), 'seg': d['alignment']['segments'], 'dur': d['alignment'].get('audio_duration')}
+              from concurrent.futures import ThreadPoolExecutor, as_completed
+              T0 = time.time()
+              def make(it):
+                  t = time.time(); al, parts = {}, []
+                  body = {'text': it['text'], 'reference_id': it['voice'], 'format': 'pcm', 'sample_rate': 44100, 'latency': it.get('latency', 'normal'), 'language': 'en', 'temperature': it.get('temp', .7), 'top_p': it.get('top_p', .7)}
+                  for a in range(3):
+                      al, parts = {}, []
+                      try:
+                          for line in call('/v1/tts/stream/with-timestamp', body, {'model': 's3-pro-free'}):
+                              if not line.startswith(b'data:'): continue
+                              try: d = json.loads(line[5:])
+                              except ValueError: continue
+                              if d.get('audio_base64'): parts.append(base64.b64decode(d['audio_base64']))
+                              if d.get('alignment'): al[d.get('chunk_seq', 0)] = {'off': d.get('chunk_audio_offset_sec', 0), 'seg': d['alignment']['segments'], 'dur': d['alignment'].get('audio_duration')}
+                          if parts: break
+                      except (TimeoutError, OSError) as e: print('again', type(e).__name__, flush=True)
+                  pcm = b''.join(parts)
+                  if not pcm: return 'empty'
                   f = wave.open(f"out/{it['id']}.wav", 'wb'); f.setnchannels(1); f.setsampwidth(2); f.setframerate(44100); f.writeframes(pcm[:len(pcm) // 2 * 2]); f.close()
-                  json.dump(al, open(f"out/{it['id']}.json", 'w')); n += 1; print(n, round(len(pcm) / 88200, 2))
+                  json.dump(al, open(f"out/{it['id']}.json", 'w')); return f'{len(pcm) / 88200:.1f}s made in {time.time() - t:.0f}s'
+              with ThreadPoolExecutor(int(os.environ.get('N', '4'))) as ex:
+                  F = [ex.submit(make, it) for it in json.loads(inp['data'])]
+                  for n, f in enumerate(as_completed(F)):
+                      try: print(n + 1, len(F), f.result(), f'at {time.time() - T0:.0f}s', flush=True)
+                      except BaseException as e: print(n + 1, 'failed', str(e)[:200], flush=True)
       - name: Keep
+        if: always()
         env:
           T: ${{ github.token }}
         run: |
