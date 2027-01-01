@@ -1,0 +1,78 @@
+name: q3c
+on:
+  workflow_dispatch:
+    inputs:
+      tag: { description: tag, default: q3-v1 }
+      blur: { description: samples per frame, default: '20' }
+      base: { description: run holding the other frames, default: '53169264088' }
+      base2: { description: second run, default: '53196230184' }
+permissions:
+  contents: write
+  actions: read
+concurrency: { group: q3c, cancel-in-progress: false }
+env: { FPS: '50', FRAMES: '5447', CHUNKS: '10' }
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        c: [0,1,2,3,4,5,6,7,8,9]
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: q3 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Browser
+        run: |
+          mkdir -p /tmp/n && cd /tmp/n && npm init -y >/dev/null && npm i --no-audit --no-fund playwright@1.63.0
+          for i in 1 2 3; do npx playwright install --with-deps chromium && break; sleep 20; done
+      - name: Frames
+        env:
+          NODE_PATH: /tmp/n/node_modules
+          L: list2.json
+          Q: '{"ss":1,"sh":4096,"ao":true}'
+          O: '{"blur":${{ inputs.blur }},"min":${{ inputs.blur }},"shutter":0.011,"q":0.97}'
+        run: |
+          C0=${{ matrix.c }}; W=$(node -p "Math.ceil(($(node -p 'require("./q3/list2.json").length')-$C0)/$CHUNKS)")
+          # one renderer per core, about 2 GB each kept free for safety
+          G=$(awk '/MemAvailable/ {print int($2/2097152)}' /proc/meminfo); P=$(nproc); [ $P -gt $G ] && P=$G; [ $P -lt 1 ] && P=1
+          echo "$W frames, $P renderers"; cd q3; ids=()
+          for k in $(seq 0 $((P-1))); do node render.cjs frames 1080 1920 $FPS /tmp/f $C0 $FRAMES $((P*CHUNKS)) $((k*CHUNKS)) & ids+=($!); done
+          for i in "${ids[@]}"; do wait $i || exit 1; done
+          C=$(ls /tmp/f | wc -l); echo "$C frames"; [ $C -eq $W ]
+      - uses: actions/upload-artifact@v4
+        with: { name: 'h-${{ matrix.c }}', path: /tmp/f, retention-days: 3, compression-level: 0 }
+  finish:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: q3 }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q numpy
+      - name: Wait for second run
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          while [ "$(gh run view ${{ inputs.base2 }} -R "$GITHUB_REPOSITORY" --json status --jq .status)" != completed ]; do sleep 60; done
+          [ "$(gh run view ${{ inputs.base2 }} -R "$GITHUB_REPOSITORY" --json conclusion --jq .conclusion)" = success ]
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'f-*', path: /tmp/f, merge-multiple: true, run-id: '${{ inputs.base }}', github-token: '${{ github.token }}' }
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'g-*', path: /tmp/g, merge-multiple: true, run-id: '${{ inputs.base2 }}', github-token: '${{ github.token }}' }
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'h-*', path: /tmp/h, merge-multiple: true }
+      - name: Join
+        run: |
+          [ $(ls /tmp/h | wc -l) -eq $(python3 -c 'import json;print(len(json.load(open("q3/list2.json"))))') ]; cp /tmp/g/* /tmp/f/; cp /tmp/h/* /tmp/f/
+          [ $(ls /tmp/f | wc -l) -eq $FRAMES ]; mkdir -p /tmp/o
+          ffmpeg -v error -y -framerate $FPS -pattern_type glob -i '/tmp/f/*.jpg' -vf "scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p" -c:v libx264 -preset slow -crf 16 -profile:v high -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv /tmp/v.mp4
+          ffmpeg -v error -y -i /tmp/v.mp4 -i q3/a/1.m4a -map 0:v -map 1:a -c copy -shortest -movflags +faststart /tmp/o/q3-a.mp4
+          ffmpeg -v error -y -i /tmp/v.mp4 -i q3/a/2.m4a -map 0:v -map 1:a -c copy -shortest -movflags +faststart /tmp/o/q3-b.mp4
+          python3 q3/check.py /tmp/v.mp4 | tee /tmp/c.txt; ls -la /tmp/o
+      - name: Release
+        env: { GH_TOKEN: '${{ github.token }}', TAG: '${{ inputs.tag }}' }
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --notes-file /tmp/c.txt --target "$GITHUB_SHA"
+          gh release upload "$TAG" /tmp/o/* --clobber; gh release edit "$TAG" --notes-file /tmp/c.txt; gh release view "$TAG" --json url --jq .url

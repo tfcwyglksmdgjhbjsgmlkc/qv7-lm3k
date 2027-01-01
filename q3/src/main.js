@@ -164,8 +164,8 @@ function giantState(t){const hs=[0,1].map(i=>{const k=hT[i](t),f=.5+.5*Math.sin(
   const yaw=cl((hs[1].p.y<hs[0].p.y?hs[1].p.x-20:hs[0].p.x+20)*-.006*hi,-.3,.3)*-1;
   return{t,bend:.34+.82*hi+extraB(t)+br*.008,yaw,sway:Math.sin(t*.55)*1.2,look:V(...look(t)),hands:hs,lid:Math.max(lid(t),((t*10+3)%47)<1.6?1:-9)>.9?1:lid(t),brow:brow(t),jaw:jaw(t)+br*.015,knee:hi*26,roll:0};}
 // the bigger one: same hand sculpt, seven times the size, dark against the sky
-const BH=makeHand(false);BH.scale.setScalar(8.5);BH.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;if(o.isSkinnedMesh)o.material=mottled({color:"#a9b6d2",roughness:.9,vertexColors:true,fog:false},.5,.5,"0.5,0.5,0.6");}});scene.add(BH);const sleeveB=new THREE.Mesh(new THREE.CylinderGeometry(26,40,260,28,12,true),mottled({color:"#39435f",roughness:1,fog:false,side:THREE.DoubleSide},.5,.05));sleeveB.position.y=5*8+118;{const g=new THREE.Group();g.add(sleeveB);scene.add(g);BH.sl=g;}
-const bhT=tr([[S[40]-.3,[4,520,-84,.3]],[S[40]+.2,[4,470,-84,.3]],[W(40,4),[4,372,-80,.1]],[E_[40]+.1,[2,312,-74,.25]],[DUR,[2,290,-70,.6]]]);
+const BH=makeHand(false);BH.scale.setScalar(8.5);BH.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;if(o.isSkinnedMesh)o.material=mottled({color:"#a9b6d2",roughness:.9,vertexColors:true,fog:false},.5,.5,"0.5,0.5,0.6");else o.material=mottled({color:"#8e97b4",emissive:"#1b2542",roughness:.55,fog:false},.3,1.5,"0.5,0.5,0.6");}});scene.add(BH);const sleeveB=new THREE.Mesh(new THREE.CylinderGeometry(46,34,420,40,12,false),mottled({color:"#39435f",emissive:"#0a1022",roughness:1,fog:false,side:THREE.DoubleSide},.5,.05));sleeveB.position.y=5*8.5-14+210;{const g=new THREE.Group();g.add(sleeveB);scene.add(g);BH.sl=g;}
+const bhT=tr([[S[40]-.3,[4,520,-84,.3]],[S[40]+.2,[4,470,-84,.3]],[W(40,4),[4,396,-92,.06]],[E_[40]+.1,[2,346,-92,.3]],[DUR,[2,330,-92,.55]]]);
 
 // ---- props with a life: held -> dropped -> grabbed
 const items=[],strs=[];const wp=new THREE.Vector3(),wq=new THREE.Quaternion();
