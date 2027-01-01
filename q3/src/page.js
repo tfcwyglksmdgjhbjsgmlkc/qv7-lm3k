@@ -11,7 +11,7 @@ window.init=async(w,h,q)=>{const f=new FontFace("Cap","url(data:font/ttf;base64,
   const halt=(n,b)=>{let f=1,r=0;while(n>0){f/=b;r+=f*(n%b);n=Math.floor(n/b);}return r;};
   window.moved=moved;
   window.frame=(t,o={})=>{const sh=o.shutter||0,mx=o.blur||1;let n=1;
-    if(mx>1){const cut=a.cuts.some(c=>t<c&&t+sh>=c),px=cut?0:moved(t,sh);n=Math.max(2,Math.min(mx,Math.ceil(px/5.5)));acc.fill(0);
+    if(mx>1){const cut=a.cuts.some(c=>t<c&&t+sh>=c),px=cut?0:moved(t,sh);n=Math.max(o.min||2,Math.min(mx,Math.ceil(px/5.5)));acc.fill(0);
       for(let j=0;j<n;j++){a.update(cut?t:t+j/n*sh);a.cam.setViewOffset(w,h,halt(j+1,2)-.5,halt(j+1,3)-.5,w,h);a.cam.updateProjectionMatrix();a.render();g.drawImage(a.canvas,0,0,w,h);const d=g.getImageData(0,0,w,h).data;for(let i=0,k=0;k<acc.length;i+=4,k+=3){acc[k]+=d[i];acc[k+1]+=d[i+1];acc[k+2]+=d[i+2];}}
       a.cam.clearViewOffset();const im=g.createImageData(w,h),d=im.data;for(let i=0,k=0;k<acc.length;i+=4,k+=3){d[i]=acc[k]/n+.5;d[i+1]=acc[k+1]/n+.5;d[i+2]=acc[k+2]/n+.5;d[i+3]=255;}g.putImageData(im,0,0);window.lastN=n;}
     else{a.update(t);a.render();g.globalAlpha=1;g.imageSmoothingQuality="high";g.drawImage(a.canvas,0,0,w,h);}

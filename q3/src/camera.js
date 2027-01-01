@@ -140,7 +140,9 @@ export function rig(api){
     if(p.y<.7)p.y=.7;
     cam.position.copy(p);cam.fov=f;cam.up.set(0,1,0);cam.lookAt(g);
     // bank into the turn
-    raw(t+.06,p2,g2);const y1=Math.atan2(g2.x-p2.x,g2.z-p2.z);raw(t-.06,p2,g2);const y0=Math.atan2(g2.x-p2.x,g2.z-p2.z);let dy=Math.atan2(Math.sin(y1-y0),Math.cos(y1-y0))/.12;
+    // sampled inside the current take only, so a cut never jolts the camera
+    let ta=t-.06,tb=t+.06;for(const c of api.cuts){if(t>=c)ta=Math.max(ta,c+1e-4);else tb=Math.min(tb,c-1e-4);}
+    raw(tb,p2,g2);const y1=Math.atan2(g2.x-p2.x,g2.z-p2.z);raw(ta,p2,g2);const y0=Math.atan2(g2.x-p2.x,g2.z-p2.z);let dy=Math.atan2(Math.sin(y1-y0),Math.cos(y1-y0))/Math.max(.02,tb-ta);
     let roll=Math.max(-.16,Math.min(.16,dy*.055)),sx=0,sy=0;for(const[h,a]of hits){const q=t-h;if(q>0&&q<1){const e=Math.exp(-q*5.5)*a*.012*Math.min(1,q*25);sx+=Math.sin(q*41)*e;sy+=Math.cos(q*35)*e;roll+=Math.sin(q*29)*e*.6;}}
     cam.rotateZ(roll);cam.rotateX(sy);cam.rotateY(sx);cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
     const fx=p.clone().lerp(g,Math.min(1,30/Math.max(dist,1)));api.focus.set(Math.max(-40,Math.min(40,fx.x)),Math.min(110,Math.max(0,fx.y*.9)),Math.max(-50,Math.min(40,fx.z)));
