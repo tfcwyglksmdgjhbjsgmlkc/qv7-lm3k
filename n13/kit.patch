@@ -56,18 +56,19 @@ index d0d3faf..b5a730a 100644
          if w in W:
              r = (.90, .93) if cov else (.76, .78); z = .46 if w == "crown" else .32; loft(k, [ell(r[0], r[1], q, 0, 360, 48, 0, .85) for q in (z, z + (.26 if w == "crown" else .09))], c.trim, thick=.09)
 diff --git a/aura/world.py b/aura/world.py
-index 10ba8c1..7152ea9 100644
+index 10ba8c1..79bbf0b 100644
 --- a/aura/world.py
 +++ b/aura/world.py
-@@ -150,6 +150,7 @@ def rain(rng):
+@@ -150,6 +150,8 @@ def rain(rng):
      def mesh(n, w, l, mt, every):
          vs, fs = [], []
          for x, y, z in P[::every]:
++            if w > .03 and y < 0 and 3 < math.hypot(x, y) < 12: continue          # no frozen drop on the lens either
 +            if w < .03 and math.hypot(x, y) < 4.5: continue          # no streak right in front of the lens
              i = len(vs); vs += [(x + w, y, z), (x - w * .5, y + w * .87, z), (x - w * .5, y - w * .87, z), (x + l * .06, y, z + l), (x + l * .06, y, z - l * (.35 if w > .03 else 0))]; fs += [(i, i + 1, i + 3), (i + 1, i + 2, i + 3), (i + 2, i, i + 3)] + ([(i + 1, i, i + 4), (i + 2, i + 1, i + 4), (i, i + 2, i + 4)] if w > .03 else [])
          me = bpy.data.meshes.new(n); me.from_pydata(vs, [], fs); me.materials.append(mt); obs = []
          for _ in range(2): o = link(bpy.data.objects.new(n, me)); o.visible_shadow = False; obs.append(o)
-@@ -173,7 +174,7 @@ def update(t, fr):
+@@ -173,7 +175,7 @@ def update(t, fr):
      """Every picture: a = the power. sky 0..1 hole, lift 0..1 everything floats, rain 1 falling / 0 hanging still / 2 dry evening."""
      a = fr.get("aura", {}); c = fr["cam"]["pos"]; hole, lift = a.get("sky", 0), a.get("lift", 0); STATE["hole"].default_value = hole; fall = a.get("fall", t); on = a.get("rain", 1)
      for key, show in (("rain", .5 < on < 1.5), ("drops", on <= .5)):
