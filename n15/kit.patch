@@ -132,10 +132,18 @@ index c7981c6..29f7b3d 100644
          for k, (p, z) in self.even.items(): st[k] = add(p, sub(z, p), u if k != "at" or "steps" not in a else max(0, min(1, (q - self.steps[0]) / (self.steps[1] - self.steps[0]))))
          wk = 1.0 if "steps" not in a else max(0, min(1, (q - self.steps[0]) / .12)) * max(0, min(1, (self.steps[1] - q) / .12 + .3))
 diff --git a/aura/war.py b/aura/war.py
-index 6f6acfe..2a91ef1 100644
+index 6f6acfe..1bbe680 100644
 --- a/aura/war.py
 +++ b/aura/war.py
-@@ -267,8 +267,8 @@ def towers(rng):
+@@ -241,6 +241,7 @@ def banners(rng):
+         ST["flags"].append((me, i * 1.7))
+     pole = P._rich(IRON); gold = P._rich(GOLDEN); n = 0; near, far = S.Batch("poles"), S.Batch("far poles")
+     for x, y, h in [(LANE + s * 5.8 + (1.2 if s > 0 else -6.8 + 5.6), -52 - j * 50.4, 21) for j in range(6) for s in (-1, 1)] + [(s * (24 + c * 31) + rng.uniform(-3, 3), -42 - r * 46 + rng.uniform(-4, 4), rng.choice((22, 25, 29))) for s in (-1, 1) for c in range(7) for r in range(5)]:
++        if 10 < x < 20 and -160 < y < -146: continue                              # the opening flight goes through here
+         z = hill(x, y); B = far if y < -95 else near; B.box((x, y, z + h / 2), (.34, .34, h), pole); B.box((x + 2.7, y, z + h - .6), (6.0, .26, .26), pole); B.box((x, y, z + h + .5), (.7, .7, 1.0), gold); o = S._link(bpy.data.objects.new("banner", ST["flags"][n % 4][0])); o.location = (x + .1, y, z + h - .7); n += 1; ST.setdefault("all", []).append(o)
+         if y < -95: ST.setdefault("farflags", []).append(o)
+     near.build(); have = set(bpy.data.objects); far.build(); ST["farflags"] += [o for o in bpy.data.objects if o not in have]
+@@ -267,8 +268,8 @@ def towers(rng):
  def air(rng):
      from power import Mat, obj
      m = Mat("dust", "#c98478", "#ffd9b0"); x, y, z, *_ = m.xyz(); V = m.val(); T = m.val(); ST["dustV"], ST["dustT"] = V, T; r = m.f("SQRT", m.f("ADD", m.f("MULTIPLY", x, x), m.f("MULTIPLY", y, y))); oi = m.n("ObjectInfo").outputs["Random"]; sh = m.f("MULTIPLY", oi, 37.0); n = m.noise(m.f("ADD", x, sh), m.f("ADD", y, m.f("MULTIPLY", T, .10)), m.f("ADD", sh, m.f("MULTIPLY", T, .16)), 1.7, 6); cam = m.n("CameraData").outputs["View Distance"]; fade = m.f("MULTIPLY", m.step(cam, 2.5, 17), m.step(cam, 330, 190))
