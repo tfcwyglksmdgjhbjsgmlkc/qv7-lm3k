@@ -1,7 +1,7 @@
 #!/bin/bash
 # draw.sh <kit folder> <blenders at once> <pictures per blender> <WxH> <samples> <picture numbers...>
 # Draws the missing pictures in short batches (Blender's memory grows with every picture) and tries again after a crash.
-K=$1 P=$2 B=$3 R=$4 S=$5; shift 5; F=$K/aura/out/n15/frames; mkdir -p "$F"; NUMS="$*"
+K=$1 P=$2 B=$3 R=$4 S=$5; shift 5; F=$K/aura/out/n15/frames; mkdir -p "$F"; case "$1" in SHADOW=*) export "$1"; echo "$1"; shift;; esac; NUMS="$*"
 miss(){ for i in $NUMS; do [ -s "$F/$(printf %04d $i).png" ] || echo $i; done; }
 for try in 1 2 3 4; do
   [ -z "$(miss)" ] && break
