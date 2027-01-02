@@ -40,6 +40,19 @@ index 33cac20..769b521 100644
      for n, u in UMB.items(): u.set(fr["actors"][n].get("umb", {}))
      for n, c in CAT.items(): c.set(fr["actors"][n].get("cat") or {})
      for n in rigs_seen:                                        # hair and hoods throw no shadow on the face: cleaner faces
+diff --git a/aura/finish.py b/aura/finish.py
+index 3197544..3ad7fd8 100644
+--- a/aura/finish.py
++++ b/aura/finish.py
+@@ -155,7 +155,7 @@ def parts(A):
+             a = A["_T"][k][0]; k += n[j]
+             b = A["_T"][k][0] if j + 1 < len(ps) else A["_T"][k - 1][1] + .45
+             nxt = A["lines"][i + 1]["at"] if i + 1 < len(A["lines"]) else 1e9
+-            out.append((a, min(b, nxt), p, l.get("style", "narrator"), l.get("top", False)))
++            out.append((a, min(b, nxt, l.get("until", 1e9)), p, l.get("style", "narrator"), l.get("top", False)))
+     return out
+ 
+ 
 diff --git a/aura/wear.py b/aura/wear.py
 index d0d3faf..b5a730a 100644
 --- a/aura/wear.py

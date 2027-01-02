@@ -46,7 +46,7 @@ SHOTS = [
 ]
 T, DUR = starts(SHOTS); X = CUT["drop"]
 AURA = dict(duration=DUR, bright=1.15, music_db=4,
-    lines=[line(LINES, 0, .25), line(LINES, 1, 5.95, fx="roar", gain=1.6), line(LINES, 2, 9.1), line(LINES, 3, 13.45, fx="roar", gain=1.7), line(LINES, 4, 18.5), line(LINES, 5, 20.9, gain=1.6), line(LINES, 6, 36.4, fx="small", style="friend", gain=1.6), line(LINES, 7, 39.1, gain=1.3)],
+    lines=[line(LINES, 0, .25), line(LINES, 1, 5.95, until=8.0, fx="roar", gain=1.6), line(LINES, 2, 9.1), line(LINES, 3, 13.45, fx="roar", gain=1.7), line(LINES, 4, 18.5), line(LINES, 5, 20.9, gain=1.6, top=True), line(LINES, 6, 36.4, until=38.35, fx="small", style="friend", gain=1.6), line(LINES, 7, 39.1, gain=1.3)],
     rain=[(0, .5), (3.9, .5), (4.0, .25), (25.4, .35), (25.5, 0), (38.4, 0), (40, .4)],
     sound=[S("boom", 4.0, .8), S("thunder_short", 4.05, .6), S("stomp", 11.7, 1.1), S("stomp", 12.5, 1.2), S("stones", 12.5, .5), S("boom", 14.3, .7), S("chain", 23.6, .5), S("cloth", 25.9, .6), S("heart", 26.2, 1.0), S("heart", 27.3, 1.0), S("heart", 28.4, 1.1), S("glint", 29.6, .5),
            S("boom", X, 1.4, wet=.4), S("tear", X + .05, .7, wet=.4), S("thunder_long", 31.7, .6), S("stones", 32.0, .5), S("boom", 34.9, .9, pitch=.7, wet=.5), S("cloth", 38.5, .5)],
