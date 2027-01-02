@@ -1,16 +1,16 @@
-name: n15 HD
-# Runs when n15/run.env changes on branch n15.
+name: n16 HD
+# Runs when n16/run.env changes on branch n16.
 #   prep   voices, sounds, every movement worked out once
 #   draw   all pictures shared out over JOBS machines (GitHub runs up to 20 at the same time)
 #   finish captions + voices + sound effects (no music), checks, release
 # MODE=test draws only FRAMES and stops, to measure time and memory. MODE=preview makes a small film (artifact), MODE=full the HD film (release).
 on:
   push:
-    branches: [n15]
-    paths: ['n15/run.env']
+    branches: [n16]
+    paths: ['n16/run.env']
 permissions:
   contents: write
-concurrency: { group: n15-hd, cancel-in-progress: true }
+concurrency: { group: n16-hd, cancel-in-progress: true }
 env:
   BL: blender-5.2.6-linux-x64
 jobs:
@@ -24,25 +24,31 @@ jobs:
         with: { python-version: '3.11' }
       - uses: actions/cache@v4
         with: { path: ~/bl, key: blender-5.2.6 }
-      - run: bash n15/tools.sh
+      - run: bash n16/tools.sh
       - name: Build the film folder
         run: |
-          bash n15/setup.sh $RUNNER_TEMP/k
+          bash n16/setup.sh $RUNNER_TEMP/k
           cd $RUNNER_TEMP/k
-          ffmpeg -v error -y -f lavfi -i anullsrc=r=48000:cl=stereo -t 41 aura/films/n15.mp3
-          xvfb-run -a -s "-screen 0 1280x1024x24" .venv/bin/python aura/film.py aura/films/n15.py --stills 0.1 --res 270x480 --samples 1
-          rm -f aura/out/n15/frames/*; echo '{"fps": 24}' > aura/out/n15/speed.json
-          python3 kit.py sound n15 | tail -12
+          ffmpeg -v error -y -f lavfi -i anullsrc=r=48000:cl=stereo -t 31 aura/films/n16.mp3
+          xvfb-run -a -s "-screen 0 1280x1024x24" .venv/bin/python aura/film.py aura/films/n16.py --stills 0.1 --res 270x480 --samples 1
+          mv aura/out/n16/bake.json $RUNNER_TEMP/street.json; PART=war xvfb-run -a -s "-screen 0 1280x1024x24" .venv/bin/python aura/film.py aura/films/n16.py --stills 20 --res 270x480 --samples 1
+          mv aura/out/n16/bake.json aura/out/n16/bake_war.json; mv $RUNNER_TEMP/street.json aura/out/n16/bake.json
+          (cd aura/films && ../../.venv/bin/python -c "import sys; sys.path.insert(0, '..'); import n16 as f; print(round(f.CUT[f.WARSHOTS[0]] * 24) + 1, round(f.CUT['end_'] * 24) + 1)") > aura/out/n16/war.txt; cat aura/out/n16/war.txt
+          rm -f aura/out/n16/frames/*; echo '{"fps": 24}' > aura/out/n16/speed.json
+          python3 kit.py sound n16 | tail -12
           tar --exclude=./.venv --exclude=./voice --exclude=./.git -cf $RUNNER_TEMP/k.tar .; ls -lh $RUNNER_TEMP/k.tar
       - uses: actions/upload-artifact@v4
         with: { name: kit, path: '${{ runner.temp }}/k.tar', retention-days: 3, compression-level: 1 }
       - id: m
         run: |
-          . n15/run.env
-          python3 - "$MODE" "$FRAMES" "$JOBS" $RUNNER_TEMP/k/aura/out/n15/bake.json >> $GITHUB_OUTPUT <<'P'
+          . n16/run.env
+          python3 - "$MODE" "$FRAMES" "$JOBS" $RUNNER_TEMP/k/aura/out/n16/bake.json >> $GITHUB_OUTPUT <<'P'
           import json, sys
           mode, fr, jobs, bake = sys.argv[1:]; n = len(json.load(open(bake))["frames"]); jobs = int(jobs)
-          parts = [p.strip() for p in fr.split(";")] if mode == "test" else [" ".join(str(i) for i in range(k + 1, n + 1, jobs)) for k in range(jobs)]
+          A, B = (int(x) for x in open(sys.argv[4].rsplit("/", 1)[0] + "/war.txt").read().split())
+          war = list(range(A, B)); city = [i for i in range(1, n + 1) if not A <= i < B]; w = max(1, round(jobs * .45))
+          cut = lambda q, k: [" ".join(map(str, q[i::k])) for i in range(k)]
+          parts = [p.strip() for p in fr.split(";")] if mode == "test" else cut(war, w) + cut(city, jobs - w)
           print("mode=" + mode); print("matrix=" + json.dumps({"include": [{"id": i, "nums": p} for i, p in enumerate(parts)]}))
           P
   draw:
@@ -54,16 +60,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
         with: { path: ~/bl, key: blender-5.2.6 }
-      - run: bash n15/tools.sh
+      - run: bash n16/tools.sh
       - uses: actions/download-artifact@v4
         with: { name: kit, path: '${{ runner.temp }}' }
       - run: mkdir $RUNNER_TEMP/k && tar -xf $RUNNER_TEMP/k.tar -C $RUNNER_TEMP/k && rm $RUNNER_TEMP/k.tar
       - name: Draw
         timeout-minutes: 335
-        run: . n15/run.env; nproc; free -m | sed -n 2p; bash n15/draw.sh $RUNNER_TEMP/k ${BLENDERS:-1} ${BATCH:-9} $RES $SAMPLES ${{ matrix.nums }}
+        run: . n16/run.env; nproc; free -m | sed -n 2p; bash n16/draw.sh $RUNNER_TEMP/k ${BLENDERS:-1} ${BATCH:-9} $RES $SAMPLES ${{ matrix.nums }}
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'pic-${{ matrix.id }}', path: '${{ runner.temp }}/k/aura/out/n15/frames', retention-days: 3, compression-level: 0 }
+        with: { name: 'pic-${{ matrix.id }}', path: '${{ runner.temp }}/k/aura/out/n16/frames', retention-days: 3, compression-level: 0 }
   finish:
     needs: [prep, draw]
     if: ${{ !cancelled() && needs.prep.outputs.mode != 'test' }}
@@ -73,18 +79,18 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.11' }
-      - run: bash n15/tools.sh noblender && pip install -q numpy scipy pillow opencv-python-headless soundfile
+      - run: bash n16/tools.sh noblender && pip install -q numpy scipy pillow opencv-python-headless soundfile
       - uses: actions/download-artifact@v4
         with: { name: kit, path: '${{ runner.temp }}' }
       - run: mkdir $RUNNER_TEMP/k && tar -xf $RUNNER_TEMP/k.tar -C $RUNNER_TEMP/k
       - uses: actions/download-artifact@v4
-        with: { pattern: 'pic-*', path: '${{ runner.temp }}/k/aura/out/n15/frames', merge-multiple: true }
+        with: { pattern: 'pic-*', path: '${{ runner.temp }}/k/aura/out/n16/frames', merge-multiple: true }
       - name: Captions, video, checks
         run: |
-          cd $RUNNER_TEMP/k; O=aura/out/n15; N=$(python3 -c "import json;print(len(json.load(open('$O/bake.json'))['frames']))")
+          cd $RUNNER_TEMP/k; O=aura/out/n16; N=$(python3 -c "import json;print(len(json.load(open('$O/bake.json'))['frames']))")
           H=$(ls $O/frames/*.png | wc -l); echo "pictures $H of $N"; [ "$H" = "$N" ]
-          python3 aura/finish.py finish n15
-          mkdir $RUNNER_TEMP/o; cp $O/film.mp4 $RUNNER_TEMP/o/n15-hd.mp4; cp $O/sheet_*.jpg $RUNNER_TEMP/o/
+          python3 aura/finish.py finish n16
+          mkdir $RUNNER_TEMP/o; cp $O/film.mp4 $RUNNER_TEMP/o/n16-hd.mp4; cp $O/sheet_*.jpg $RUNNER_TEMP/o/
           ffprobe -v error -show_entries stream=codec_name,width,height,nb_frames,duration -of csv=p=0 $O/film.mp4
           ffmpeg -hide_banner -i $O/film.mp4 -vf blackdetect=d=0.08 -af silencedetect=n=-50dB:d=1,ebur128=framelog=quiet -f null - 2>&1 | grep -E 'black_start|silence_|I: |Peak' || true
       - uses: actions/upload-artifact@v4
@@ -93,5 +99,5 @@ jobs:
         if: ${{ needs.prep.outputs.mode == 'full' }}
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          . n15/run.env; cd $RUNNER_TEMP/o
-          gh release view $TAG -R $GITHUB_REPOSITORY >/dev/null 2>&1 && gh release upload $TAG * --clobber -R $GITHUB_REPOSITORY || gh release create $TAG * -R $GITHUB_REPOSITORY --title n15 --notes "1080x1920, 24 fps. Voices and sound effects, no music." --target $GITHUB_SHA
+          . n16/run.env; cd $RUNNER_TEMP/o
+          gh release view $TAG -R $GITHUB_REPOSITORY >/dev/null 2>&1 && gh release upload $TAG * --clobber -R $GITHUB_REPOSITORY || gh release create $TAG * -R $GITHUB_REPOSITORY --title n16 --notes "1080x1920, 24 fps. Voices and sound effects, no music." --target $GITHUB_SHA

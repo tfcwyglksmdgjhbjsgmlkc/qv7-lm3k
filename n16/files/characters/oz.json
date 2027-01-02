@@ -1,0 +1,52 @@
+{
+ "name": "oz",
+ "role": "hero",
+ "size": 1.15,
+ "build": "wide",
+ "skin": "#c98d62",
+ "hair": {
+  "style": "long_beard",
+  "color": "#7a3a1c",
+  "tips": "#a8552a"
+ },
+ "face": {
+  "eyes": "sleepy",
+  "iris": "#4a6a3a",
+  "brows": "#5a2a14"
+ },
+ "head": [
+  "cap"
+ ],
+ "top": {
+  "type": "jacket",
+  "color": "#3f8f5a",
+  "material": "cloth",
+  "inside": "#f2e6cf",
+  "trim": "#f2e6cf",
+  "shirt": "#f8f4ea"
+ },
+ "arms": {
+  "sleeves": "rolled",
+  "gloves": "none"
+ },
+ "legs": {
+  "type": "baggy",
+  "color": "#5a4636",
+  "boots": "boots",
+  "boots_color": "#33261c"
+ },
+ "extras": [
+  "belt:#33261c"
+ ],
+ "emblem": null,
+ "aura": {
+  "color": "#3f8f5a",
+  "light": "#ffffff",
+  "sign": "none"
+ },
+ "voice": {
+  "sound": "plain",
+  "free": "bm_george",
+  "speed": 1.0
+ }
+}

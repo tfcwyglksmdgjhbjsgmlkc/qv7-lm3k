@@ -1,0 +1,53 @@
+{
+ "name": "pip",
+ "role": "hero",
+ "size": 0.68,
+ "build": "normal",
+ "skin": "#f5d0b0",
+ "hair": {
+  "style": "messy_short",
+  "color": "#c86a2a",
+  "tips": "#ffb060"
+ },
+ "face": {
+  "eyes": "sharp",
+  "iris": "#3a8ad0",
+  "brows": "#8a4418"
+ },
+ "head": [
+  "beanie"
+ ],
+ "top": {
+  "type": "hoodie",
+  "color": "#d8402f",
+  "material": "knit",
+  "inside": "#ffd9a0",
+  "trim": "#ffd9a0",
+  "shirt": "#ffffff"
+ },
+ "arms": {
+  "sleeves": "long",
+  "gloves": "wool",
+  "gloves_color": "#ffb030"
+ },
+ "legs": {
+  "type": "pants",
+  "color": "#2f4a6a",
+  "boots": "sneakers",
+  "boots_color": "#ffffff"
+ },
+ "extras": [
+  "scarf:#ffb030"
+ ],
+ "emblem": null,
+ "aura": {
+  "color": "#ffb030",
+  "light": "#ffffff",
+  "sign": "none"
+ },
+ "voice": {
+  "sound": "plain",
+  "free": "af_bella",
+  "speed": 1.0
+ }
+}

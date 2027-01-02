@@ -1,0 +1,50 @@
+{
+ "name": "nia",
+ "role": "hero",
+ "size": 1.0,
+ "build": "slim",
+ "skin": "#7a4b32",
+ "hair": {
+  "style": "straight_bob",
+  "color": "#17131c",
+  "tips": "#8a5cff"
+ },
+ "face": {
+  "eyes": "sharp",
+  "iris": "#8a5cff",
+  "brows": "#17131c"
+ },
+ "head": [
+  "round_glasses"
+ ],
+ "top": {
+  "type": "suit",
+  "color": "#6a4bc0",
+  "material": "cloth",
+  "inside": "#2a1d4a",
+  "trim": "#d8c8ff",
+  "shirt": "#ffffff"
+ },
+ "arms": {
+  "sleeves": "long",
+  "gloves": "none"
+ },
+ "legs": {
+  "type": "pants",
+  "color": "#3a2a70",
+  "boots": "boots",
+  "boots_color": "#17131c"
+ },
+ "extras": [],
+ "emblem": null,
+ "aura": {
+  "color": "#8a5cff",
+  "light": "#ffffff",
+  "sign": "none"
+ },
+ "voice": {
+  "sound": "plain",
+  "free": "af_nicole",
+  "speed": 1.0
+ }
+}

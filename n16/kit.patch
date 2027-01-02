@@ -142,6 +142,20 @@ index c7981c6..886d05d 100644
              LL[0] += z + 3 * wk; RL[0] += -z + 3 * wk; self.plant(LL, 0, r_, t_); self.plant(RL, 0, r_, t_); at[2] -= L * (1 - math.cos(math.radians(z))) * 1.0 + (.05 * sc * max(0, math.cos(2 * ph + .5)) ** 3); y = am * .75 * math.sin(ph - .35)
              if abs(LA[0]) < 40: LA[0] -= y; LE[0] += (10 - .5 * y) * wk
              if abs(RA[0]) < 40: RA[0] += y; RE[0] += (10 + .5 * y) * wk
+diff --git a/aura/places.py b/aura/places.py
+index fd5665a..a6fc246 100644
+--- a/aura/places.py
++++ b/aura/places.py
+@@ -58,6 +58,9 @@ def _street(rng, night, S, T):
+     for i in range(26): x = (-1) ** i * rng.uniform(60, 130); _tower(T.At(B, x, rng.uniform(-260, 120)), M, rng.uniform(18, 30), rng.uniform(18, 30), rng.uniform(60, 140), rng, night, rng.choice(("#2a2f45", "#353048", "#26384a")))
+     for x in (-60, -22, 20, 58): _tower(T.At(B, x, -235), M, 30, 24, rng.uniform(90, 160), rng, night, "#2a2f45")
+     B.build()
++    import bpy; from mathutils import Vector                                            # film light: warm on the giant (from the front), soft on the people (from his side), a cool edge from behind
++    for nm, loc, to, col, size, e in (("giant key", (-12, 8, 26), (0, -20, 12), "#ffd9a8", 6, 9000), ("giant side", (16, -2, 14), (0, -20, 12), "#a79cff", 8, 3200), ("people key", (-6, -13, 17), (0, 4, 3), "#ffe6cc", 7, 2300), ("people side", (12, -4, 8), (0, 4, 3), "#b3a4ff", 6, 700), ("people rim", (4, 24, 12), (0, 2, 3), "#ff9a6a", 5, 1700)):
++        L = bpy.data.lights.new(nm, "AREA"); L.size = size; L.color = S.hexcol(col)[:3]; L.energy = e; L.use_shadow = nm == "people key"; L.use_custom_distance = True; L.cutoff_distance = 60; L.specular_factor = .0 if "rim" in nm else 1.0; ob = S._link(bpy.data.objects.new(nm, L)); ob.location = loc; ob.rotation_mode = "QUATERNION"; ob.rotation_quaternion = (Vector(to) - Vector(loc)).to_track_quat("-Z", "Y")
+     for p in sorted(lamps, key=lambda p: math.hypot(p[0], p[1]))[:6]: S.point(p, "#ffcf87", 1600. if night else 700., .8).data.use_shadow = False
+ 
+ 
 diff --git a/aura/war.py b/aura/war.py
 index 6f6acfe..3795828 100644
 --- a/aura/war.py

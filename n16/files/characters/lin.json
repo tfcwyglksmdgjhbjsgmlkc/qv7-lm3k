@@ -1,0 +1,50 @@
+{
+ "name": "lin",
+ "role": "hero",
+ "size": 0.95,
+ "build": "slim",
+ "skin": "#f0c8a0",
+ "hair": {
+  "style": "pigtails",
+  "color": "#5a2f22",
+  "tips": "#ff8a5c"
+ },
+ "face": {
+  "eyes": "sharp",
+  "iris": "#7a4a20",
+  "brows": "#3a1f18"
+ },
+ "head": [
+  "headphones"
+ ],
+ "top": {
+  "type": "hoodie",
+  "color": "#f5c22e",
+  "material": "rubber",
+  "inside": "#e04a3a",
+  "trim": "#ffffff",
+  "shirt": "#ffffff"
+ },
+ "arms": {
+  "sleeves": "long",
+  "gloves": "none"
+ },
+ "legs": {
+  "type": "pants",
+  "color": "#35507a",
+  "boots": "boots",
+  "boots_color": "#e04a3a"
+ },
+ "extras": [],
+ "emblem": null,
+ "aura": {
+  "color": "#f5c22e",
+  "light": "#ffffff",
+  "sign": "none"
+ },
+ "voice": {
+  "sound": "plain",
+  "free": "af_bella",
+  "speed": 1.0
+ }
+}
