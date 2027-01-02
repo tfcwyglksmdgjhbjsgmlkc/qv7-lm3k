@@ -125,6 +125,21 @@ index c7981c6..29f7b3d 100644
          a, w, sc, u = self.a, self.who, self.sc, self.ease(min(1, q / max(.01, self.dur - 1 / 24))); st = {k: v for k, v in self.base.items()}; st["pose"] = {k: list(v) for k, v in st["pose"].items()}
          for k, (p, z) in self.even.items(): st[k] = add(p, sub(z, p), u if k != "at" or "steps" not in a else max(0, min(1, (q - self.steps[0]) / (self.steps[1] - self.steps[0]))))
          wk = 1.0 if "steps" not in a else max(0, min(1, (q - self.steps[0]) / .12)) * max(0, min(1, (self.steps[1] - q) / .12 + .3))
+diff --git a/aura/war.py b/aura/war.py
+index 6f6acfe..2a91ef1 100644
+--- a/aura/war.py
++++ b/aura/war.py
+@@ -267,8 +267,8 @@ def towers(rng):
+ def air(rng):
+     from power import Mat, obj
+     m = Mat("dust", "#c98478", "#ffd9b0"); x, y, z, *_ = m.xyz(); V = m.val(); T = m.val(); ST["dustV"], ST["dustT"] = V, T; r = m.f("SQRT", m.f("ADD", m.f("MULTIPLY", x, x), m.f("MULTIPLY", y, y))); oi = m.n("ObjectInfo").outputs["Random"]; sh = m.f("MULTIPLY", oi, 37.0); n = m.noise(m.f("ADD", x, sh), m.f("ADD", y, m.f("MULTIPLY", T, .10)), m.f("ADD", sh, m.f("MULTIPLY", T, .16)), 1.7, 6); cam = m.n("CameraData").outputs["View Distance"]; fade = m.f("MULTIPLY", m.step(cam, 2.5, 17), m.step(cam, 330, 190))
+-    a = m.f("MULTIPLY", m.f("MULTIPLY", m.f("MULTIPLY", m.step(r, 1.0, .12), m.step(n, .36, .74)), fade), V); mat = m.done(a, m.f("MULTIPLY", m.step(y, -.5, .8), .55), .78); ST["puffs"] = []
+-    def puff(x, y, dz, s, amp=1): o = obj("puff", [(-1, -1, 0), (1, -1, 0), (1, 1, 0), (-1, 1, 0)], [(0, 1, 2, 3)], mat, False); o.hide_render = False; o.rotation_mode = "QUATERNION"; ST["puffs"].append((o, x, y, hill(x, y) + dz, s, rng.uniform(0, 6.3), rng.uniform(.6, 1.6)))
++    a = m.f("MULTIPLY", m.f("MULTIPLY", m.f("MULTIPLY", m.step(r, 1.0, .12), m.step(n, .36, .74)), fade), V); pz = m.n("SeparateXYZ"); m.nt.links.new(m.n("NewGeometry").outputs["Position"], pz.inputs[0]); gr = m.n("Attribute"); gr.attribute_type = "OBJECT"; gr.attribute_name = "ground"; a = m.f("MULTIPLY", a, m.step(m.f("SUBTRACT", pz.outputs[2], gr.outputs["Fac"]), .3, 5.5)); mat = m.done(a, m.f("MULTIPLY", m.step(y, -.5, .8), .55), .78); ST["puffs"] = []
++    def puff(x, y, dz, s, amp=1): o = obj("puff", [(-1, -1, 0), (1, -1, 0), (1, 1, 0), (-1, 1, 0)], [(0, 1, 2, 3)], mat, False); o.hide_render = False; o["ground"] = float(hill(x, y)); o.rotation_mode = "QUATERNION"; ST["puffs"].append((o, x, y, hill(x, y) + dz, s, rng.uniform(0, 6.3), rng.uniform(.6, 1.6)))
+     for i in range(46): puff(LANE + rng.gauss(0, 34), rng.uniform(-300, -44), rng.uniform(1, 5), rng.uniform(10, 20))
+     for i in range(16): puff(LANE + rng.gauss(4, 7), rng.uniform(-246, -186), rng.uniform(5, 17), rng.uniform(10, 17))                     # the cloud the drone dives through
+     for i in range(16): puff(rng.uniform(-45, 45), rng.uniform(-40, -25), rng.uniform(0, 2.5), rng.uniform(6, 11))
 diff --git a/aura/wear.py b/aura/wear.py
 index d0d3faf..b5a730a 100644
 --- a/aura/wear.py
