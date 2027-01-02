@@ -1,5 +1,5 @@
 diff --git a/aura/aura_render.py b/aura/aura_render.py
-index 33cac20..80f43a6 100644
+index 33cac20..a2a0d70 100644
 --- a/aura/aura_render.py
 +++ b/aura/aura_render.py
 @@ -18,8 +18,10 @@ import bend  # noqa: E402
@@ -49,7 +49,7 @@ index 33cac20..80f43a6 100644
      for n, u in UMB.items(): u.set(fr["actors"][n].get("umb", {}))
      for n, c in CAT.items(): c.set(fr["actors"][n].get("cat") or {})
      for n in rigs_seen:                                        # hair and hoods throw no shadow on the face: cleaner faces
-@@ -91,12 +103,12 @@ def update_effects(frame, data, fr):
+@@ -91,7 +103,7 @@ def update_effects(frame, data, fr):
      for n, b in BROOM.items(): b.set(fr["actors"][n].get("broom") or {}, fr["actors"][n].get("vis", True))
      for n, c in CLOTH.items(): fr["actors"][n].get("vis", True) and c.set(fr["actors"][n].get("cloth"), fr.get("t", 0))
      for n, b in BEND.items(): b.set(fr["actors"][n].get("bend"))
@@ -58,12 +58,6 @@ index 33cac20..80f43a6 100644
      if WAR: import shades; shades.late(fr.get("t", 0), fr.get("aura") or {}, fr, RIGS)
  
  
- S.build, rbx_import.import_avatar, S.update_effects = build, import_avatar, update_effects
--code = open(SRC, encoding="utf8").read().replace('ee.taa_render_samples = SAMPLES', 'ee.taa_render_samples = SAMPLES\nAURA = True', 1)
-+code = open(SRC, encoding="utf8").read().replace('ee.taa_render_samples = SAMPLES', 'ee.taa_render_samples = SAMPLES\nAURA = True\nif RES[0] * RES[1] > 900000: ee.shadow_resolution_scale = .5', 1)
- code = code.replace('("use_raytracing", final)', '("use_raytracing", True)')           # the wet ground needs its mirror picture
- g = {"__name__": "__main__", "__file__": SRC}
- exec(compile(code, SRC, "exec"), g)
 diff --git a/aura/film.py b/aura/film.py
 index 45372ed..85ef9ba 100644
 --- a/aura/film.py
@@ -132,7 +126,7 @@ index c7981c6..29f7b3d 100644
          for k, (p, z) in self.even.items(): st[k] = add(p, sub(z, p), u if k != "at" or "steps" not in a else max(0, min(1, (q - self.steps[0]) / (self.steps[1] - self.steps[0]))))
          wk = 1.0 if "steps" not in a else max(0, min(1, (q - self.steps[0]) / .12)) * max(0, min(1, (self.steps[1] - q) / .12 + .3))
 diff --git a/aura/war.py b/aura/war.py
-index 6f6acfe..c432c7b 100644
+index 6f6acfe..3795828 100644
 --- a/aura/war.py
 +++ b/aura/war.py
 @@ -241,6 +241,7 @@ def banners(rng):
@@ -154,30 +148,21 @@ index 6f6acfe..c432c7b 100644
      for i in range(46): puff(LANE + rng.gauss(0, 34), rng.uniform(-300, -44), rng.uniform(1, 5), rng.uniform(10, 20))
      for i in range(16): puff(LANE + rng.gauss(4, 7), rng.uniform(-246, -186), rng.uniform(5, 17), rng.uniform(10, 17))                     # the cloud the drone dives through
      for i in range(16): puff(rng.uniform(-45, 45), rng.uniform(-40, -25), rng.uniform(0, 2.5), rng.uniform(6, 11))
-@@ -290,7 +291,16 @@ def lamps():
+@@ -290,7 +291,7 @@ def lamps():
      def area(nm, loc, to, col, size): L = bpy.data.lights.new(nm, "AREA"); L.size = size; L.color = S.hexcol(col)[:3]; L.energy = 0; o = S._link(bpy.data.objects.new(nm, L)); o.location = loc; o.rotation_mode = "QUATERNION"; o.rotation_quaternion = (Vector(to) - Vector(loc)).to_track_quat("-Z", "Y"); return o
      ST["lamps"] = [(area("king key", (-13, -6, 25), (0, -19, 13), "#ffc79a", 5), "kkey", 4200), (area("king fill", (13, -5, 9), (0, -19, 13), "#8f8cff", 8), "kkey", 2400), (area("king fire", (0, -9, 2), (0, -19, 13), "#ff7a3c", 4), "kkey", 420), (area("king rim", (12, -31, 26), (0, -20, 15), "#ffd9a8", 5), "kkey", 5200),
                     (area("nox key", (5.5, -1.5, 8.5), (0, 6, 3), "#fff0e6", 3), "nkey", 60), (area("nox fill", (-6, 0, 3), (0, 6, 3), "#7f78ff", 4), "nkey", 90), (area("nox rim l", (-5, 12, 8), (0, 6, 3.4), "#ff9a6a", 2.5), "nkey", 800), (area("nox rim r", (5, 12.5, 6), (0, 6, 3.4), cast.tint("#8a5cff"), 2.5), "nkey", 900)]
 -    for o, key, e in ST["lamps"]: o.data.use_shadow = o.name.endswith("key") or "rim" in o.name          # the soft filling light needs no shadow
 +    for o, key, e in ST["lamps"]: o.data.use_shadow = o.name.endswith("key"); o.data.use_custom_distance = True; o.data.cutoff_distance = 46 if "king" in o.name else 26; o.data.shadow_maximum_resolution = .02          # the soft filling light needs no shadow
-+
-+
-+def shadow_test(sun):
-+    """SHADOW="sun,lamps,scale" in the environment tries other shadow detail (0 = that light casts none)."""
-+    import os
-+    if not os.environ.get("SHADOW"): return
-+    a, b, c = (float(v) for v in os.environ["SHADOW"].split(",")); sun.use_shadow = a > 0; sun.shadow_maximum_resolution = a or 1; bpy.context.scene.eevee.shadow_resolution_scale = c
-+    for o, _, _ in ST["lamps"]:
-+        if o.name.endswith("key"): o.data.use_shadow = b > 0; o.data.shadow_maximum_resolution = b or 1
  
  
  def build(rng):
-@@ -313,7 +323,7 @@ def update(t, a, cam=(0, 0, 0), target=(0, -1, 0)):
+@@ -313,7 +314,7 @@ def update(t, a, cam=(0, 0, 0), target=(0, -1, 0)):
          for o in ST["all"]: o.hide_render = away
      back = target[1] < cam[1] and cam[1] > -45                       # looking back at the king: the far flags would look like houses behind him
      for o in ST["farflags"]: o.hide_render = back or away
 -    import world as WD; WD.STATE["sun0"] = 6.5 * a.get("sun", 1)
-+    import world as WD; WD.STATE["sun0"] = 6.5 * a.get("sun", 1); WD.STATE["sun"].data.shadow_maximum_resolution = .06; shadow_test(WD.STATE["sun"].data)
++    import world as WD; WD.STATE["sun0"] = 6.5 * a.get("sun", 1); WD.STATE["sun"].data.shadow_maximum_resolution = .06; r = bpy.context.scene; r.eevee.shadow_resolution_scale = .35 if r.render.resolution_x >= 1000 else r.eevee.shadow_resolution_scale          # more would not fit in memory in HD: shadows come and go
      for f, L, s in ST["fires"]: i = f.location.x + f.location.y; f.scale = (s, s, s * (1 + .16 * math.sin(t * 13 + i))); L.data.energy = 1000 * s * (1 + .16 * math.sin(t * 17 + i) + .08 * math.sin(t * 31 + i))
      for o, x, y, z, s, ph, v in ST["puffs"]: o.location = (x + v * 1.6 * t, y, z + .4 * math.sin(t * .5 + ph)); o.rotation_quaternion = q; o.scale = (s, s * .62, s)
      for o, i in ST["torches"]: o.scale = (1, 1, 1 + .05 * math.sin(t * 15 + i * 1.9))
