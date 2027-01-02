@@ -1,0 +1,16 @@
+{
+ "name": "hy",
+ "about": "A calm schoolboy in a mint green jacket and grey shorts-style trousers, round glasses, dark curls with a pink tip, school bag strap. Always late, never in a hurry.",
+ "secret": "When he looks at his watch, time waits for him.",
+ "role": "hero", "size": 1.0, "build": "slim", "skin": "#a86b46",
+ "hair": {"style": "short_curls", "color": "#1c1820", "tips": "#ff4f9a"},
+ "face": {"eyes": "sleepy", "iris": "#ff4f9a", "brows": "#1a1418"},
+ "head": ["round_glasses"],
+ "top": {"type": "jacket", "color": "#6fd6b4", "material": "cloth", "inside": "#ff4f9a", "trim": "#f7f2e6", "shirt": "#fdfaf2"},
+ "arms": {"sleeves": "rolled", "gloves": "none"},
+ "legs": {"type": "pants", "color": "#39405a", "boots": "sneakers", "boots_color": "#ffffff"},
+ "extras": ["strap:#ff4f9a"],
+ "emblem": null,
+ "aura": {"color": "#ff4f9a", "light": "#ffe3f0", "sign": "wheel"},
+ "voice": {"sound": "hero", "free": "am_puck", "speed": 0.95}
+}

@@ -1,0 +1,14 @@
+{
+ "name": "vy",
+ "about": "A giant war machine lord in scorched white bone armour with molten orange light inside. He came to end the world on time.",
+ "role": "villain", "size": 3.6, "build": "wide", "skin": "#0b0706",
+ "face": {"eyes": "light"},
+ "head": ["helmet", "horns"],
+ "top": {"type": "armour", "color": "#d8cdbb", "material": "bone", "inside": "#5a1206", "trim": "#8a3a1c", "shirt": "#1a0f0c"},
+ "arms": {"sleeves": "armour", "gloves": "claws", "gloves_color": "#4a3a34"},
+ "legs": {"type": "armour", "color": "#b8ab98", "boots": "iron", "boots_color": "#4a3a34"},
+ "extras": ["torn_cape:#7a1a0c", "shoulder_plates", "spikes:#efe4d0", "belt:#3a2418"],
+ "emblem": null,
+ "aura": {"color": "#ff5a14", "light": "#fff0d8", "sign": "none"},
+ "voice": {"sound": "giant", "free": "bm_george", "speed": 0.95}
+}
