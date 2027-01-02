@@ -1,0 +1,16 @@
+{
+ "name": "hz",
+ "about": "A half asleep boy in a long white coat with ice blue lining. Black messy hair with ice blue tips. His eyes are always closed.",
+ "secret": "He never opens his eyes. When he looks, his army looks too.",
+ "role": "hero", "size": 1.0, "build": "slim", "skin": "#f0c8a8",
+ "hair": {"style": "messy_anime", "color": "#15161d", "tips": "#35d6ff"},
+ "face": {"eyes": "sleepy", "iris": "#22c8ff", "brows": "#15161d"},
+ "head": ["earring"],
+ "top": {"type": "long_coat", "color": "#eef1f6", "material": "cloth", "inside": "#1aa9dc", "trim": "#35d6ff", "shirt": "#1b1e2a"},
+ "arms": {"sleeves": "long", "gloves": "none"},
+ "legs": {"type": "pants", "color": "#1b1e2a", "boots": "boots", "boots_color": "#15161d"},
+ "extras": ["belt:#15161d"],
+ "emblem": "eye",
+ "aura": {"color": "#22c8ff", "light": "#e6fbff", "sign": "sun"},
+ "voice": {"sound": "hero", "free": "am_puck", "speed": 0.9}
+}

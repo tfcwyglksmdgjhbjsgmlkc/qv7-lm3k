@@ -1,0 +1,14 @@
+{
+ "name": "vz",
+ "about": "A giant king in burnt gold armour with a tall crown, red fire for a face and a huge blood red cape. Always shouting. Nobody is allowed to look away from him.",
+ "role": "villain", "size": 3.6, "build": "wide", "skin": "#0a0504",
+ "face": {"eyes": "light"},
+ "head": ["helmet", "crown"],
+ "top": {"type": "armour", "color": "#b8852c", "material": "gold", "inside": "#4a0808", "trim": "#f2c552", "shirt": "#160a08"},
+ "arms": {"sleeves": "armour", "gloves": "iron", "gloves_color": "#7a5418"},
+ "legs": {"type": "armour", "color": "#8c6420", "boots": "iron", "boots_color": "#5c4014"},
+ "extras": ["cape:#8a0c12", "fur_collar:#2a1210", "shoulder_plates", "belt:#2a1210"],
+ "emblem": null,
+ "aura": {"color": "#ff2a12", "light": "#ffe0b0", "sign": "none"},
+ "voice": {"sound": "giant", "free": "am_fenrir", "speed": 0.95}
+}
