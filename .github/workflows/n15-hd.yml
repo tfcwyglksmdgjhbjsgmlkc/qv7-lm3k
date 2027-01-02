@@ -42,7 +42,7 @@ jobs:
           python3 - "$MODE" "$FRAMES" "$JOBS" $RUNNER_TEMP/k/aura/out/n15/bake.json >> $GITHUB_OUTPUT <<'P'
           import json, sys
           mode, fr, jobs, bake = sys.argv[1:]; n = len(json.load(open(bake))["frames"]); jobs = int(jobs)
-          parts = fr.split() if mode == "test" else [" ".join(str(i) for i in range(k + 1, n + 1, jobs)) for k in range(jobs)]
+          parts = [p.strip() for p in fr.split(";")] if mode == "test" else [" ".join(str(i) for i in range(k + 1, n + 1, jobs)) for k in range(jobs)]
           print("mode=" + mode); print("matrix=" + json.dumps({"include": [{"id": i, "nums": p} for i, p in enumerate(parts)]}))
           P
   draw:

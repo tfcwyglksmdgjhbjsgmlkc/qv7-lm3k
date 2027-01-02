@@ -1,5 +1,5 @@
 diff --git a/aura/aura_render.py b/aura/aura_render.py
-index 33cac20..a2a0d70 100644
+index 33cac20..1d1d091 100644
 --- a/aura/aura_render.py
 +++ b/aura/aura_render.py
 @@ -18,8 +18,10 @@ import bend  # noqa: E402
@@ -49,7 +49,7 @@ index 33cac20..a2a0d70 100644
      for n, u in UMB.items(): u.set(fr["actors"][n].get("umb", {}))
      for n, c in CAT.items(): c.set(fr["actors"][n].get("cat") or {})
      for n in rigs_seen:                                        # hair and hoods throw no shadow on the face: cleaner faces
-@@ -91,7 +103,7 @@ def update_effects(frame, data, fr):
+@@ -91,12 +103,12 @@ def update_effects(frame, data, fr):
      for n, b in BROOM.items(): b.set(fr["actors"][n].get("broom") or {}, fr["actors"][n].get("vis", True))
      for n, c in CLOTH.items(): fr["actors"][n].get("vis", True) and c.set(fr["actors"][n].get("cloth"), fr.get("t", 0))
      for n, b in BEND.items(): b.set(fr["actors"][n].get("bend"))
@@ -58,6 +58,12 @@ index 33cac20..a2a0d70 100644
      if WAR: import shades; shades.late(fr.get("t", 0), fr.get("aura") or {}, fr, RIGS)
  
  
+ S.build, rbx_import.import_avatar, S.update_effects = build, import_avatar, update_effects
+-code = open(SRC, encoding="utf8").read().replace('ee.taa_render_samples = SAMPLES', 'ee.taa_render_samples = SAMPLES\nAURA = True', 1)
++code = open(SRC, encoding="utf8").read().replace('ee.taa_render_samples = SAMPLES', 'ee.taa_render_samples = SAMPLES\nAURA = True\nif RES[0] * RES[1] > 900000: ee.shadow_pool_size, ee.shadow_resolution_scale = "1536", .7', 1)
+ code = code.replace('("use_raytracing", final)', '("use_raytracing", True)')           # the wet ground needs its mirror picture
+ g = {"__name__": "__main__", "__file__": SRC}
+ exec(compile(code, SRC, "exec"), g)
 diff --git a/aura/film.py b/aura/film.py
 index 45372ed..85ef9ba 100644
 --- a/aura/film.py
