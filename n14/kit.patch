@@ -1,0 +1,156 @@
+diff --git a/aura/aura_render.py b/aura/aura_render.py
+index 33cac20..a2a0d70 100644
+--- a/aura/aura_render.py
++++ b/aura/aura_render.py
+@@ -18,8 +18,10 @@ import bend  # noqa: E402
+ import wear  # noqa: E402
+ import cast  # noqa: E402
+ import things  # noqa: E402
++import skyeye  # noqa: E402
++import timestop  # noqa: E402
+ import json  # noqa: E402
+-_d = json.load(open(sys.argv[sys.argv.index("--") + 1])); WAR = _d.get("world") == "war"; RIGS = {}; cast.choose({n for f in _d["frames"] for n in f["actors"]}, _d.get("hero"), _d.get("villain")); HANDS = WAR and any((f.get("aura") or {}).get("slide") for f in _d["frames"]); world.choose(_d.get("world", "storm")); POWERED = {n for f in _d["frames"] for n, a in f["actors"].items() if a.get("pow")}; wear.load({n for f in _d["frames"] for n in f["actors"]}); del _d
++_d = json.load(open(sys.argv[sys.argv.index("--") + 1])); WAR = _d.get("world") == "war"; STOP = _d.get("timestop"); RIGS = {}; cast.choose({n for f in _d["frames"] for n in f["actors"]}, _d.get("hero"), _d.get("villain")); HANDS = WAR and any((f.get("aura") or {}).get("slide") for f in _d["frames"]); world.choose(_d.get("world", "storm")); POWERED = {n for f in _d["frames"] for n, a in f["actors"].items() if a.get("pow")}; wear.load({n for f in _d["frames"] for n in f["actors"]}); del _d
+ 
+ things.register((wear.CARDS.get(cast.HERO) or {}).get("aura", {}).get("color"))
+ UMB, CAT, POW, CROWN, BROOM, CLOTH, BEND, rigs_seen = {}, {}, {}, {}, {}, {}, {}, []; HANDED = {}
+@@ -45,6 +47,7 @@ def import_avatar(d, name=None):
+             m = nt.nodes.new("ShaderNodeMath"); m.operation = "MULTIPLY"; m.inputs[1].default_value = 3.2; nt.links.new(tx.outputs["Alpha"], m.inputs[0]); nt.links.new(m.outputs[0], b.inputs["Emission Strength"])
+     S.apply_haze(world.LOOK); RIGS[name] = rig
+     if who == "king": CROWN[name] = people.Crown(rig)
++    if who in wear.CARDS and "headphones" in wear.CARDS[who]["head"]: CROWN[name] = skyeye.Phones(who, rig, wear.CARDS[who]["aura"]["color"])
+     if who in ("kiko", "bram", "nox", "tomas", "rook"):
+         for p, ob in rig["parts"].items():
+             if p != "Head": ob.data = bpy.data.meshes.new("empty")
+@@ -68,6 +71,12 @@ def import_avatar(d, name=None):
+ 
+ 
+ _upd = S.update_effects
++EYE = []
++
++
++def sky_eye(a):
++    if a.get("eye", 0) > 0 and not EYE: EYE.append(skyeye.Eye())
++    for e in EYE: e.set(a)
+ 
+ 
+ def hands():
+@@ -81,8 +90,11 @@ def hands():
+ 
+ 
+ def update_effects(frame, data, fr):
+-    if "done" not in HANDED: HANDED["done"] = 1; hands()
+-    things.update(fr.get("t", 0)); _upd(frame, data, fr); world.update((frame - 1) / data["fps"] if "t" not in fr else fr["t"], fr)
++    if "done" not in HANDED:
++        HANDED["done"] = 1; hands()
++        if STOP: timestop.build(RIGS[cast.HERO], STOP)
++    real = fr.get("t", 0); wt = timestop.clock(real)          # the world has its own clock, it can stand still
++    timestop.update(real, fr); things.update(wt); _upd(frame, data, fr); sky_eye(fr.get("aura") or {}); world.update((frame - 1) / data["fps"] if "t" not in fr else wt, fr)
+     for n, u in UMB.items(): u.set(fr["actors"][n].get("umb", {}))
+     for n, c in CAT.items(): c.set(fr["actors"][n].get("cat") or {})
+     for n in rigs_seen:                                        # hair and hoods throw no shadow on the face: cleaner faces
+@@ -91,7 +103,7 @@ def update_effects(frame, data, fr):
+     for n, b in BROOM.items(): b.set(fr["actors"][n].get("broom") or {}, fr["actors"][n].get("vis", True))
+     for n, c in CLOTH.items(): fr["actors"][n].get("vis", True) and c.set(fr["actors"][n].get("cloth"), fr.get("t", 0))
+     for n, b in BEND.items(): b.set(fr["actors"][n].get("bend"))
+-    for n, p in POW.items(): p.set(fr["actors"][n], fr["cam"]["pos"], (frame - 1) / data["fps"] if "t" not in fr else fr["t"])
++    for n, p in POW.items(): p.set(fr["actors"][n], fr["cam"]["pos"], (frame - 1) / data["fps"] if "t" not in fr else fr["t"] if n == cast.HERO else wt)
+     if WAR: import shades; shades.late(fr.get("t", 0), fr.get("aura") or {}, fr, RIGS)
+ 
+ 
+diff --git a/aura/film.py b/aura/film.py
+index 45372ed..6c1cf25 100644
+--- a/aura/film.py
++++ b/aura/film.py
+@@ -117,7 +117,7 @@ def wait_free(limit=300):
+ if __name__ == "__main__":
+     ap = argparse.ArgumentParser(); ap.add_argument("film"); ap.add_argument("--stills"); ap.add_argument("--shots"); ap.add_argument("--res", default="432x768"); ap.add_argument("--samples", default="16"); ap.add_argument("--wait", type=int, default=300, help="seconds to wait for another Blender"); ap.add_argument("--every", type=int, default=1, help="2 = every second picture: a quick rough film"); ap.add_argument("--part", type=int, default=100000, help="draw at most so many pictures now"); a = ap.parse_args()
+     sp = importlib.util.spec_from_file_location("film", a.film); m = importlib.util.module_from_spec(sp); sys.path.insert(0, os.path.dirname(os.path.abspath(a.film))); sp.loader.exec_module(m); shots = [s for s in m.SHOTS if not a.shots or s["name"] in a.shots.split(",")]; mouths(m, os.path.splitext(os.path.basename(a.film))[0], shots)
+-    out = os.path.join(H, "out", os.path.splitext(os.path.basename(a.film))[0]); os.makedirs(out + "/frames", exist_ok=True); import places; W_ = getattr(m, "WORLD", "storm"); d = bake(shots, 2 if places.known(W_) else 1, getattr(m, "PROPS", ())); d["world"] = getattr(m, "WORLD", "storm"); d["hero"], d["villain"] = getattr(m, "HERO", None), getattr(m, "VILLAIN", None); json.dump(d, open(out + "/bake.json", "w")); import settings
++    out = os.path.join(H, "out", os.path.splitext(os.path.basename(a.film))[0]); os.makedirs(out + "/frames", exist_ok=True); import places; W_ = getattr(m, "WORLD", "storm"); d = bake(shots, 2 if places.known(W_) else 1, getattr(m, "PROPS", ())); d["world"] = getattr(m, "WORLD", "storm"); d["timestop"] = getattr(m, "TIMESTOP", None); d["hero"], d["villain"] = getattr(m, "HERO", None), getattr(m, "VILLAIN", None); json.dump(d, open(out + "/bake.json", "w")); import settings
+     gpu = settings.load().get("gpu_backend"); cmd = [settings.blender_exe(), "-b"] + (["--gpu-backend", gpu] if gpu else []) + ["--python", H + "/aura_render.py", "--", out + "/bake.json", out + "/frames", "--res", a.res, "--samples", a.samples, "--blur", "0"]
+     if a.stills:                                              # the middle of every shot, or given seconds
+         fr, k = [], 0
+diff --git a/aura/finish.py b/aura/finish.py
+index 3197544..3ad7fd8 100644
+--- a/aura/finish.py
++++ b/aura/finish.py
+@@ -155,7 +155,7 @@ def parts(A):
+             a = A["_T"][k][0]; k += n[j]
+             b = A["_T"][k][0] if j + 1 < len(ps) else A["_T"][k - 1][1] + .45
+             nxt = A["lines"][i + 1]["at"] if i + 1 < len(A["lines"]) else 1e9
+-            out.append((a, min(b, nxt), p, l.get("style", "narrator"), l.get("top", False)))
++            out.append((a, min(b, nxt, l.get("until", 1e9)), p, l.get("style", "narrator"), l.get("top", False)))
+     return out
+ 
+ 
+diff --git a/aura/motion.py b/aura/motion.py
+index c7981c6..29f7b3d 100644
+--- a/aura/motion.py
++++ b/aura/motion.py
+@@ -18,7 +18,7 @@ BENDS = ("Left Elbow", "Right Elbow", "Left Knee", "Right Knee")          # in a
+ #            speed, damping, wind-up, its length
+ FEEL = dict(snap=(15, .56, .10, .17), soft=(6.5, .85, .04, .25), heavy=(9, .60, .10, .28), hit=(21, .55, 0, .1), slow=(3.0, 1.0, 0, .1), sweep=(12, .8, .03, .1), whip=(13, 1, 0, .1))
+ LAG = {"Head": -.05, "Torso": 0, "Left Arm": .05, "Right Arm": .04, "Left Leg": 0, "Right Leg": .02, "Left Elbow": .08, "Right Elbow": .07, "Left Knee": .01, "Right Knee": .03}          # the head leads, the arms come last
+-SKIP = ("to", "keys", "when", "feel", "walk", "glide", "hop", "still", "laugh", "shiver", "say", "face", "steps", "drop", "fly")
++SKIP = ("to", "keys", "when", "feel", "walk", "glide", "hop", "still", "laugh", "shiver", "say", "face", "steps", "drop", "fly", "frozen")
+ 
+ 
+ def spring(x, w, z):
+@@ -107,6 +107,7 @@ class Person:
+         p, q = self.even.get("at", (0, 0)); self.steps = a.get("steps", (0, dur)); self.speed = math.dist(p[:2], q[:2]) / (self.steps[1] - self.steps[0]) if "at" in self.even else 0
+ 
+     def at(self, q, t):
++        t = self.a.get("frozen", t)          # frozen = a film second: no breath, no blink, no glance
+         a, w, sc, u = self.a, self.who, self.sc, self.ease(min(1, q / max(.01, self.dur - 1 / 24))); st = {k: v for k, v in self.base.items()}; st["pose"] = {k: list(v) for k, v in st["pose"].items()}
+         for k, (p, z) in self.even.items(): st[k] = add(p, sub(z, p), u if k != "at" or "steps" not in a else max(0, min(1, (q - self.steps[0]) / (self.steps[1] - self.steps[0]))))
+         wk = 1.0 if "steps" not in a else max(0, min(1, (q - self.steps[0]) / .12)) * max(0, min(1, (self.steps[1] - q) / .12 + .3))
+diff --git a/aura/wear.py b/aura/wear.py
+index d0d3faf..b5a730a 100644
+--- a/aura/wear.py
++++ b/aura/wear.py
+@@ -81,9 +81,7 @@ def head(k, c, d):
+         if "antlers" in W:
+             A = [(s * .42, -.05, .70), (s * .78, -.14, 1.22), (s * 1.28, -.10, 1.66), (s * 1.50, .02, 2.28), (s * 1.34, .18, 2.92)]; tube(k, A, .15, .03, c.horn, .5, seg=10, n=6)
+             for a, b, e, r in ((A[1], (s * .72, .24, 1.66), (s * .56, .44, 2.04), .10), (A[2], (s * 1.72, .10, 1.82), (s * 2.10, .22, 2.16), .10), (A[2], (s * 1.06, .16, 2.10), (s * .92, .28, 2.56), .09), (A[3], (s * 1.86, .10, 2.52), (s * 2.08, .18, 2.92), .08)): tube(k, [a, b, e], r, .012, c.horn, .5, seg=8, n=5)
+-        if "headphones" in W:
+-            k.cyl(.35, .22, (s * .95, -.02, .04), c.trim, rot=(0, 90, 0), rough=.25, bevel=.06); k.cyl(.30, .12, (s * .82, -.02, .04), c.black, rot=(0, 90, 0), rough=.7); [tube(k, [(s * 1.07, -.02 + .22 * cos(rad(a)), .04 + .22 * sin(rad(a))), (s * 1.07, -.02 + .22 * cos(rad(a + 30)), .04 + .22 * sin(rad(a + 30)))], .026, .026, c.glow, n=1, emit=2.4) for a in range(0, 360, 30)]
+-    if "headphones" in W: tube(k, [(cos(rad(a)) * .95, -.02, .08 + sin(rad(a)) * 1.0) for a in range(0, 181, 18)], .085, .085, c.trim, .3, n=2)
++        pass          # headphones: skyeye.Phones, they can come off
+     for w, hi, lo in (("crown", .74, .48), ("circlet", .20, .12)):
+         if w in W:
+             r = (.90, .93) if cov else (.76, .78); z = .46 if w == "crown" else .32; loft(k, [ell(r[0], r[1], q, 0, 360, 48, 0, .85) for q in (z, z + (.26 if w == "crown" else .09))], c.trim, thick=.09)
+diff --git a/aura/world.py b/aura/world.py
+index 10ba8c1..79bbf0b 100644
+--- a/aura/world.py
++++ b/aura/world.py
+@@ -150,6 +150,8 @@ def rain(rng):
+     def mesh(n, w, l, mt, every):
+         vs, fs = [], []
+         for x, y, z in P[::every]:
++            if w > .03 and y < 0 and 3 < math.hypot(x, y) < 12: continue          # no frozen drop on the lens either
++            if w < .03 and math.hypot(x, y) < 4.5: continue          # no streak right in front of the lens
+             i = len(vs); vs += [(x + w, y, z), (x - w * .5, y + w * .87, z), (x - w * .5, y - w * .87, z), (x + l * .06, y, z + l), (x + l * .06, y, z - l * (.35 if w > .03 else 0))]; fs += [(i, i + 1, i + 3), (i + 1, i + 2, i + 3), (i + 2, i, i + 3)] + ([(i + 1, i, i + 4), (i + 2, i + 1, i + 4), (i, i + 2, i + 4)] if w > .03 else [])
+         me = bpy.data.meshes.new(n); me.from_pydata(vs, [], fs); me.materials.append(mt); obs = []
+         for _ in range(2): o = link(bpy.data.objects.new(n, me)); o.visible_shadow = False; obs.append(o)
+@@ -173,7 +175,7 @@ def update(t, fr):
+     """Every picture: a = the power. sky 0..1 hole, lift 0..1 everything floats, rain 1 falling / 0 hanging still / 2 dry evening."""
+     a = fr.get("aura", {}); c = fr["cam"]["pos"]; hole, lift = a.get("sky", 0), a.get("lift", 0); STATE["hole"].default_value = hole; fall = a.get("fall", t); on = a.get("rain", 1)
+     for key, show in (("rain", .5 < on < 1.5), ("drops", on <= .5)):
+-        for i, o in enumerate(STATE[key]): o.location = (c[0], c[1], (-(fall * 62) % 40) + (i - 1) * 40); o.hide_render = not show
++        for i, o in enumerate(STATE[key]): o.location = (*((c[0], c[1]) if key == "rain" else (0, 6 if c[1] < 25 else 44)), (-(fall * 62) % 40) + (i - 1) * 40); o.hide_render = not show
+     hm = a.get("home", 0)
+     for o, x, y, late in STATE["home"]: u = max(0, min(1, hm * 1.7 - late * .3)); o.hide_render = u <= 0; o.location = (x * (.45 + .55 * u), y + 5.5 * (1 - u), .10 * abs(math.sin(t * 5 + late * 3)) * (1 if 0 < hm < 1 else 0))
+     sd = a.get("side", 0); STATE["side"].default_value = 130 * sd; o, v = STATE["pool"]; sh = a.get("shade", 0); o.hide_render = sh <= .001; v.default_value = sh
+diff --git a/bounce/render/blender_render.py b/bounce/render/blender_render.py
+index 27a1064..7b2490b 100644
+--- a/bounce/render/blender_render.py
++++ b/bounce/render/blender_render.py
+@@ -446,6 +446,7 @@ def face_image(fname, name=None):
+     key = (fname, name in FRECKLED)
+     if key not in face_imgs:
+         p = os.path.join(FACES + ("_freckles" if key[1] else ""), fname + ".png")
++        p = os.path.normpath(p)          # Linux cannot step back through a folder that is not there
+         face_imgs[key] = bpy.data.images.load(p, check_existing=True) if os.path.exists(p) else None
+     return face_imgs[key]
+ 
