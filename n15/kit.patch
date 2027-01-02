@@ -1,5 +1,5 @@
 diff --git a/aura/aura_render.py b/aura/aura_render.py
-index 33cac20..1d1d091 100644
+index 33cac20..80f43a6 100644
 --- a/aura/aura_render.py
 +++ b/aura/aura_render.py
 @@ -18,8 +18,10 @@ import bend  # noqa: E402
@@ -60,7 +60,7 @@ index 33cac20..1d1d091 100644
  
  S.build, rbx_import.import_avatar, S.update_effects = build, import_avatar, update_effects
 -code = open(SRC, encoding="utf8").read().replace('ee.taa_render_samples = SAMPLES', 'ee.taa_render_samples = SAMPLES\nAURA = True', 1)
-+code = open(SRC, encoding="utf8").read().replace('ee.taa_render_samples = SAMPLES', 'ee.taa_render_samples = SAMPLES\nAURA = True\nif RES[0] * RES[1] > 900000: ee.shadow_pool_size, ee.shadow_resolution_scale = "1536", .7', 1)
++code = open(SRC, encoding="utf8").read().replace('ee.taa_render_samples = SAMPLES', 'ee.taa_render_samples = SAMPLES\nAURA = True\nif RES[0] * RES[1] > 900000: ee.shadow_resolution_scale = .5', 1)
  code = code.replace('("use_raytracing", final)', '("use_raytracing", True)')           # the wet ground needs its mirror picture
  g = {"__name__": "__main__", "__file__": SRC}
  exec(compile(code, SRC, "exec"), g)
@@ -162,9 +162,18 @@ index d0d3faf..b5a730a 100644
          if w in W:
              r = (.90, .93) if cov else (.76, .78); z = .46 if w == "crown" else .32; loft(k, [ell(r[0], r[1], q, 0, 360, 48, 0, .85) for q in (z, z + (.26 if w == "crown" else .09))], c.trim, thick=.09)
 diff --git a/aura/world.py b/aura/world.py
-index 10ba8c1..79bbf0b 100644
+index 10ba8c1..4f3cb2b 100644
 --- a/aura/world.py
 +++ b/aura/world.py
+@@ -139,7 +139,7 @@ def fog():
+     """Soft sheets of mist standing between the rows."""
+     m = bpy.data.materials.new("mist"); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N = nt.nodes.new; L = nt.links.new; tc = N("ShaderNodeTexCoord"); g = N("ShaderNodeNewGeometry"); sp = N("ShaderNodeSeparateXYZ"); L(tc.outputs["Generated"], sp.inputs[0]); ns = N("ShaderNodeTexNoise"); ns.inputs["Scale"].default_value = .045; ns.inputs["Detail"].default_value = 5; L(g.outputs["Position"], ns.inputs["Vector"])
+     def M(op, a, b): n = N("ShaderNodeMath"); n.operation = op; n.use_clamp = True; [L(x, n.inputs[i]) if not isinstance(x, (int, float)) else setattr(n.inputs[i], "default_value", x) for i, x in enumerate((a, b))]; return n.outputs[0]
+-    a = M("MULTIPLY", M("POWER", M("SUBTRACT", 1, sp.outputs[2]), 1.8), M("MULTIPLY", M("SUBTRACT", ns.outputs[0], .3), 1.7)); em = N("ShaderNodeEmission"); em.inputs[0].default_value = S.hexcol(C["mist"]); STATE["mist"] = em.inputs[1]; t = N("ShaderNodeBsdfTransparent"); mx = N("ShaderNodeMixShader"); L(a, mx.inputs[0]); L(t.outputs[0], mx.inputs[1]); L(em.outputs[0], mx.inputs[2]); o = N("ShaderNodeOutputMaterial"); L(mx.outputs[0], o.inputs[0]); m.surface_render_method = "BLENDED"; m["no_haze"] = True
++    low = M("POWER", M("MINIMUM", 1, M("DIVIDE", sp.outputs[2], .34)), 1.6); a = M("MULTIPLY", M("MULTIPLY", low, M("POWER", M("SUBTRACT", 1, sp.outputs[2]), 1.8)), M("MULTIPLY", M("SUBTRACT", ns.outputs[0], .3), 1.7)); em = N("ShaderNodeEmission"); em.inputs[0].default_value = S.hexcol(C["mist"]); STATE["mist"] = em.inputs[1]; t = N("ShaderNodeBsdfTransparent"); mx = N("ShaderNodeMixShader"); L(a, mx.inputs[0]); L(t.outputs[0], mx.inputs[1]); L(em.outputs[0], mx.inputs[2]); o = N("ShaderNodeOutputMaterial"); L(mx.outputs[0], o.inputs[0]); m.surface_render_method = "BLENDED"; m["no_haze"] = True
+     for y, h in ((-31, 3), (-52, 7), (-70, 14), (-105, 22), (-150, 34), (45, 8), (90, 20), (150, 34)):
+         me = bpy.data.meshes.new("mist"); me.from_pydata([(-260, 0, 0), (260, 0, 0), (260, .4, h), (-260, .4, h)], [], [(0, 1, 2, 3)]); me.materials.append(m); o = link(bpy.data.objects.new("mist", me)); o.location = (0, y, 0); o.visible_shadow = False
+ 
 @@ -150,6 +150,8 @@ def rain(rng):
      def mesh(n, w, l, mt, every):
          vs, fs = [], []
