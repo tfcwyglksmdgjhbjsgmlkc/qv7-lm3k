@@ -3,7 +3,7 @@ name: n15 HD
 #   prep   voices, sounds, every movement worked out once
 #   draw   all pictures shared out over JOBS machines (GitHub runs up to 20 at the same time)
 #   finish captions + voices + sound effects (no music), checks, release
-# MODE=test draws only FRAMES and stops, to measure time and memory. MODE=full makes the film.
+# MODE=test draws only FRAMES and stops, to measure time and memory. MODE=preview makes a small film (artifact), MODE=full the HD film (release).
 on:
   push:
     branches: [n15]
@@ -66,7 +66,7 @@ jobs:
         with: { name: 'pic-${{ matrix.id }}', path: '${{ runner.temp }}/k/aura/out/n15/frames', retention-days: 3, compression-level: 0 }
   finish:
     needs: [prep, draw]
-    if: ${{ !cancelled() && needs.prep.outputs.mode == 'full' }}
+    if: ${{ !cancelled() && needs.prep.outputs.mode != 'test' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
@@ -87,7 +87,10 @@ jobs:
           mkdir $RUNNER_TEMP/o; cp $O/film.mp4 $RUNNER_TEMP/o/n15-hd.mp4; cp $O/sheet_*.jpg $RUNNER_TEMP/o/
           ffprobe -v error -show_entries stream=codec_name,width,height,nb_frames,duration -of csv=p=0 $O/film.mp4
           ffmpeg -hide_banner -i $O/film.mp4 -vf blackdetect=d=0.08 -af silencedetect=n=-50dB:d=1,ebur128=framelog=quiet -f null - 2>&1 | grep -E 'black_start|silence_|I: |Peak' || true
+      - uses: actions/upload-artifact@v4
+        with: { name: video, path: '${{ runner.temp }}/o', retention-days: 7 }
       - name: Release
+        if: ${{ needs.prep.outputs.mode == 'full' }}
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           . n15/run.env; cd $RUNNER_TEMP/o

@@ -105,19 +105,27 @@ index 3197544..3ad7fd8 100644
  
  
 diff --git a/aura/motion.py b/aura/motion.py
-index c7981c6..29f7b3d 100644
+index c7981c6..886d05d 100644
 --- a/aura/motion.py
 +++ b/aura/motion.py
-@@ -18,7 +18,7 @@ BENDS = ("Left Elbow", "Right Elbow", "Left Knee", "Right Knee")          # in a
+@@ -6,6 +6,7 @@ A person in a shot:   dict(at, yaw, pose, face, pow, ..., to={...}, when=film se
+     keys   as many more moves as you like, in order
+     feel   snap (normal) | soft (sad, careful) | heavy (the king) | hit (a blow, no wind-up) | slow (drifts, about 1.5 s) | sweep (one stroke of many)
+     steps  (from, to) film seconds: walks only in this time, then stands      drop 1 = the crown moves with the hands (moment and feel of "to")
++    beat   film second when a foot lands: with walk = 1 / (2 x beat length) every step falls on the music
+     walk   steps a second / 2: the place glides evenly, legs, hips, shoulders and head work, the step length fits the speed
+     glide  True: the place goes evenly through the whole shot, without steps (floating, rising)
+     fly    {"t": (thrown, lands), "land": (x, y, z), "up": height, "slide": (x, y), "hop": bounce}: a real throw instead of a move of "at"
+@@ -18,7 +19,7 @@ BENDS = ("Left Elbow", "Right Elbow", "Left Knee", "Right Knee")          # in a
  #            speed, damping, wind-up, its length
  FEEL = dict(snap=(15, .56, .10, .17), soft=(6.5, .85, .04, .25), heavy=(9, .60, .10, .28), hit=(21, .55, 0, .1), slow=(3.0, 1.0, 0, .1), sweep=(12, .8, .03, .1), whip=(13, 1, 0, .1))
  LAG = {"Head": -.05, "Torso": 0, "Left Arm": .05, "Right Arm": .04, "Left Leg": 0, "Right Leg": .02, "Left Elbow": .08, "Right Elbow": .07, "Left Knee": .01, "Right Knee": .03}          # the head leads, the arms come last
 -SKIP = ("to", "keys", "when", "feel", "walk", "glide", "hop", "still", "laugh", "shiver", "say", "face", "steps", "drop", "fly")
-+SKIP = ("to", "keys", "when", "feel", "walk", "glide", "hop", "still", "laugh", "shiver", "say", "face", "steps", "drop", "fly", "frozen")
++SKIP = ("to", "keys", "when", "feel", "walk", "beat", "glide", "hop", "still", "laugh", "shiver", "say", "face", "steps", "drop", "fly", "frozen")
  
  
  def spring(x, w, z):
-@@ -107,6 +107,7 @@ class Person:
+@@ -107,6 +108,7 @@ class Person:
          p, q = self.even.get("at", (0, 0)); self.steps = a.get("steps", (0, dur)); self.speed = math.dist(p[:2], q[:2]) / (self.steps[1] - self.steps[0]) if "at" in self.even else 0
  
      def at(self, q, t):
@@ -125,6 +133,15 @@ index c7981c6..29f7b3d 100644
          a, w, sc, u = self.a, self.who, self.sc, self.ease(min(1, q / max(.01, self.dur - 1 / 24))); st = {k: v for k, v in self.base.items()}; st["pose"] = {k: list(v) for k, v in st["pose"].items()}
          for k, (p, z) in self.even.items(): st[k] = add(p, sub(z, p), u if k != "at" or "steps" not in a else max(0, min(1, (q - self.steps[0]) / (self.steps[1] - self.steps[0]))))
          wk = 1.0 if "steps" not in a else max(0, min(1, (q - self.steps[0]) / .12)) * max(0, min(1, (self.steps[1] - q) / .12 + .3))
+@@ -129,7 +131,7 @@ class Person:
+             at[2] += 4 * fl["up"] * x * (1 - x) if x < 1 else hp * 4 * y * (1 - y) if y < 1 else 0
+         gx, gy = glance(w, t); Hd[2] += gx * al; Hd[0] += gy * al
+         if a.get("walk"):
+-            f = a["walk"]; ph = t * f * 2 * math.pi; L = 2 * sc; am = math.degrees(math.asin(min(.6, self.speed / (4 * f * L)))) if self.speed else 0; am = max(17, min(34, am)) * wk; z = am * math.sin(ph); T[0] -= 3 * wk; r_, t_ = 2.6 * wk * math.cos(ph), -.24 * z; T[1] += r_; T[2] += t_; Hd[1] -= r_ * .7; Hd[2] -= t_ * .9; Hd[0] += 2 + 1.6 * math.cos(2 * ph)
++            f = a["walk"]; ph = (t * f if a.get("beat") is None else (t - a["beat"]) * f + .25) * 2 * math.pi; L = 2 * sc; am = math.degrees(math.asin(min(.6, self.speed / (4 * f * L)))) if self.speed else 0; am = max(17, min(34, am)) * wk; z = am * math.sin(ph); T[0] -= 3 * wk; r_, t_ = 2.6 * wk * math.cos(ph), -.24 * z; T[1] += r_; T[2] += t_; Hd[1] -= r_ * .7; Hd[2] -= t_ * .9; Hd[0] += 2 + 1.6 * math.cos(2 * ph)
+             LL[0] += z + 3 * wk; RL[0] += -z + 3 * wk; self.plant(LL, 0, r_, t_); self.plant(RL, 0, r_, t_); at[2] -= L * (1 - math.cos(math.radians(z))) * 1.0 + (.05 * sc * max(0, math.cos(2 * ph + .5)) ** 3); y = am * .75 * math.sin(ph - .35)
+             if abs(LA[0]) < 40: LA[0] -= y; LE[0] += (10 - .5 * y) * wk
+             if abs(RA[0]) < 40: RA[0] += y; RE[0] += (10 + .5 * y) * wk
 diff --git a/aura/war.py b/aura/war.py
 index 6f6acfe..3795828 100644
 --- a/aura/war.py
