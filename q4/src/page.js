@@ -1,0 +1,18 @@
+import{make,sig,clock}from"./main.js";
+const KEYW=new Set(["SHRINK","HALF","GO","CAT","MOUSE","RUN","ANT","JUNGLE","HAIR","CELLS","BACTERIA","LIGHT","VIRUS","DNA","ATOM","NOTHING","FALL","PEA","PROTON","QUARKS","SMALLER","FIRST","DOUBLE","STOP","THREE","GROWING"]);
+const fmt=m=>{const f=v=>v>=100?String(Math.round(v)):v>=10?v.toFixed(0):v.toFixed(1).replace(/\.0$/,"");if(m>=1)return f(m)+" m";if(m>=.01)return f(m*100)+" cm";if(m>=1e-4)return(m>=1e-3?f(m*1e3):(m*1e3).toFixed(2))+" mm";if(m>=1e-6)return f(m*1e6)+" µm";if(m>=1e-10)return(m>=1e-9?f(m*1e9):(m*1e9).toFixed(2))+" nm";if(m>=1e-12)return f(m*1e12)+" pm";if(m>=1e-15)return f(m*1e15)+" fm";return(m*1e15).toPrecision(1)+" fm";};
+window.init=async(w,h,q)=>{const f=new FontFace("Cap","url(data:font/ttf;base64,"+window.FONT+")");await f.load();document.fonts.add(f);const a=make(w,h,q);window.A=a;const out=document.createElement("canvas");out.width=w;out.height=h;const g=out.getContext("2d",{willReadFrequently:true});
+  const txt=(s,x,y,z,c,k=1)=>{g.font=`${z}px Cap`;g.textAlign="center";g.textBaseline="alphabetic";g.lineJoin="round";g.save();g.translate(x,y);g.scale(k,k);g.lineWidth=z*.24;g.strokeStyle="#000";g.strokeText(s,0,z*.04);g.fillStyle=c;g.fillText(s,0,0);g.restore();};
+  // motion blur + anti-shimmer: 4..32 jittered sub-frames, more when the camera, the zoom, the kid or the cat move fast
+  const acc=new Float32Array(w*h*3),halt=(n,b)=>{let f=1,r=0;while(n>0){f/=b;r+=f*(n%b);n=Math.floor(n/b);}return r;};
+  const look=(t,W)=>{a.update(t);a.scene.updateMatrixWorld(true);const c=a.cam;c.updateMatrixWorld();W=W||[[0,0,-14],[-3,5,-14],[3,-5,-14],[0,0,-60],[-13,22,-60],[13,-22,-60]].map(b=>c.localToWorld(a.V(...b)));const px=v=>{const z=v.clone().applyMatrix4(c.matrixWorldInverse).z,q=v.clone().project(c);return z<-.5&&Math.abs(q.x)<1.3&&Math.abs(q.y)<1.3?[q.x*w/2,q.y*h/2]:null;};return{W,s:a.s,p:[...W,...a.marks.map(o=>o.getWorldPosition(a.V()))].map(px)};};
+  const moved=(t,e)=>{const A=look(t),B=look(t+e,A.W);let m=Math.abs(Math.pow(2,B.s-A.s)-1)*h*.45;A.p.forEach((p,i)=>{const q=B.p[i];if(p&&q)m=Math.max(m,Math.hypot(p[0]-q[0],p[1]-q[1]));});return m;};window.moved=moved;
+  window.frame=(t,o={})=>{const sh=o.shutter||0,mx=o.blur||1;
+    if(mx>1){const n=Math.max(t>a.BIG&&t<a.BIG+1.8?14:5,Math.min(mx,Math.ceil(moved(t,sh)/5)));window.lastN=n;acc.fill(0);
+      for(let j=0;j<n;j++){a.update(t+j/n*sh);a.cam.setViewOffset(w,h,halt(j+1,2)-.5,halt(j+1,3)-.5,w,h);a.cam.updateProjectionMatrix();a.render();g.drawImage(a.canvas,0,0,w,h);const d=g.getImageData(0,0,w,h).data;for(let i=0,k=0;k<acc.length;i+=4,k+=3){acc[k]+=d[i];acc[k+1]+=d[i+1];acc[k+2]+=d[i+2];}}
+      a.cam.clearViewOffset();const im=g.createImageData(w,h),d=im.data;for(let i=0,k=0;k<acc.length;i+=4,k+=3){d[i]=acc[k]/n+.5;d[i+1]=acc[k+1]/n+.5;d[i+2]=acc[k+2]/n+.5;d[i+3]=255;}g.putImageData(im,0,0);}
+    else{a.update(t);a.render();g.imageSmoothingQuality="high";g.drawImage(a.canvas,0,0,w,h);}
+    if(!o.nocap){const x=t-a.T0,n=clock(t),s=sig(t),p=x>0&&x<64?x-Math.floor(x):1,k=1+.28*Math.exp(-p*9)*(x>=0&&x<64.9?1:0);const sz=1.5*Math.pow(2,-(x<0?0:x<64?Math.floor(x):t<a.RT?64:s));
+      txt(x<0?"0":n<0?String(Math.ceil(n)-(n>-1?1:0)):String(n),w/2,h*.165,h*.075,n<0?"#ff5a4a":"#ffffff",k);txt(fmt(sz),w/2,h*.205,h*.027,"#ffd91f");
+      let c=null;for(const q of a.words)if(q.t<=t)c=q;else break;if(c&&t<a.sent[c.s][1]+.25){const s=c.w.toUpperCase().replace(/[.,?!]/g,"");txt(s,w/2,h*.75,h*.038,KEYW.has(s)?"#ffd91f":"#fff",.86+.14*Math.min(1,(t-c.t)/.07));}}
+    return out.toDataURL("image/jpeg",o.q||.9).slice(23);};return{dur:a.DUR};};
