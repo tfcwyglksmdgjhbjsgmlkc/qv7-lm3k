@@ -1,0 +1,14 @@
+{
+ "name": "vx",
+ "about": "A giant warlord in black iron with a green fire for a face, ram horns and chains. He is the loudest thing in the world and hates anyone who does not listen.",
+ "role": "villain", "size": 3.6, "build": "wide", "skin": "#07090a",
+ "face": {"eyes": "light"},
+ "head": ["helmet", "ram_horns"],
+ "top": {"type": "armour", "color": "#2c3336", "material": "iron", "inside": "#0d2a1c", "trim": "#6f8f7c", "shirt": "#0d1110"},
+ "arms": {"sleeves": "armour", "gloves": "iron", "gloves_color": "#3b4543"},
+ "legs": {"type": "armour", "color": "#2a3032", "boots": "iron", "boots_color": "#3b4543"},
+ "extras": ["torn_cape:#123524", "shoulder_plates", "spikes:#8fa396", "chains", "belt:#4a4034"],
+ "emblem": null,
+ "aura": {"color": "#25e06a", "light": "#e0ffe9", "sign": "none"},
+ "voice": {"sound": "giant", "free": "am_onyx", "speed": 0.95}
+}

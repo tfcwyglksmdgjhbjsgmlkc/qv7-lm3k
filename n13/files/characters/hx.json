@@ -1,0 +1,54 @@
+{
+ "name": "hx",
+ "about": "A sleepy boy in a midnight blue hoodie with amber edges. He never takes his big headphones off.",
+ "secret": "The headphones are not for music. They play a lullaby to the sky. If he takes them off, the sky wakes up.",
+ "role": "hero",
+ "size": 1.0,
+ "build": "slim",
+ "skin": "#e8b48c",
+ "hair": {
+  "style": "messy_short",
+  "color": "#5a2f22",
+  "tips": "#ffc04d"
+ },
+ "face": {
+  "eyes": "sleepy",
+  "iris": "#ff9d1c",
+  "brows": "#3a1f18"
+ },
+ "head": [
+  "headphones"
+ ],
+ "top": {
+  "type": "hoodie",
+  "color": "#26305c",
+  "material": "cloth",
+  "inside": "#ff9d1c",
+  "trim": "#ffb640",
+  "shirt": "#f1e6d2"
+ },
+ "arms": {
+  "sleeves": "long",
+  "gloves": "none"
+ },
+ "legs": {
+  "type": "baggy",
+  "color": "#d8ccb4",
+  "boots": "sneakers",
+  "boots_color": "#f4efe6"
+ },
+ "extras": [
+  "strap:#ff9d1c"
+ ],
+ "emblem": null,
+ "aura": {
+  "color": "#ff9d1c",
+  "light": "#fff1d0",
+  "sign": "sun"
+ },
+ "voice": {
+  "sound": "hero",
+  "free": "am_puck",
+  "speed": 0.95
+ }
+}
